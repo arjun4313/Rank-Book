@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, BadgeCheck, BadgeIndianRupee, BarChart3, BookOpen, Building2, CalendarDays, CheckCircle2, ChevronRight, Clock3, Crown, Facebook, FileText, GraduationCap, Infinity, Instagram, Landmark, Library, Newspaper, Search, Send, Shield, ShieldCheck, Sparkles, Swords, Target, TrainFront, Trophy, Users, Video, Youtube, Zap } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
@@ -21,6 +22,7 @@ const popularExams = [
 ];
 
 type FinderCategory = { id: string; name: string; exams: Array<{ id: string; slug: string; name: string }> };
+type MentorDirectoryEntry = import("@/lib/mentor-directory").PublicMentor;
 
 export default function HomePage() {
   const { t, locale } = useLocale();
@@ -30,6 +32,9 @@ export default function HomePage() {
   const [showAllExams, setShowAllExams] = useState(false);
   const [finderCategories, setFinderCategories] = useState<FinderCategory[]>([]);
   const [uploadedTrending, setUploadedTrending] = useState<Array<{ id: string; slug: string; title: string; exam: string; testCount: number; accessType: string; isTrending: boolean }>>([]);
+  const [mentors, setMentors] = useState<MentorDirectoryEntry[]>([]);
+  const [mentorsLoading, setMentorsLoading] = useState(true);
+  const [mentorsError, setMentorsError] = useState("");
   useEffect(() => {
     let active = true;
     fetch("/api/v1/test-series")
@@ -60,6 +65,25 @@ export default function HomePage() {
       .catch(() => {
         if (active) setFinderCategories([]);
       });
+    return () => { active = false; };
+  }, []);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/v1/mentors")
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Unable to load mentors.");
+        return response.json() as Promise<{ mentors?: MentorDirectoryEntry[] }>;
+      })
+      .then((data) => {
+        if (active) {
+          setMentors(data.mentors ?? []);
+          setMentorsError("");
+        }
+      })
+      .catch((reason) => {
+        if (active) setMentorsError(reason instanceof Error ? reason.message : "Unable to load mentors.");
+      })
+      .finally(() => { if (active) setMentorsLoading(false); });
     return () => { active = false; };
   }, []);
   const matches = useMemo(() => {
@@ -97,14 +121,7 @@ export default function HomePage() {
       })),
   ].slice(0, 8);
 
-  const mentorCategories = ["All Subjects", "Quantitative Aptitude", "Reasoning", "English", "General Knowledge", "Science"];
-  const mentors = [
-    { name: "Dr. Ananya Sharma", subject: "General Knowledge", category: "UPSC", experience: "8 years", rating: "4.9", sessions: "1.2k", initials: "AS", tone: "blue", availability: "Available today" },
-    { name: "Rahul Verma", subject: "Quantitative Aptitude", category: "SSC", experience: "7 years", rating: "4.8", sessions: "980", initials: "RV", tone: "gold", availability: "Next: 5:30 PM" },
-    { name: "Priya Singh", subject: "English", category: "Banking", experience: "6 years", rating: "4.9", sessions: "860", initials: "PS", tone: "green", availability: "Available today" },
-    { name: "Aditya Kumar", subject: "Reasoning", category: "Railways", experience: "9 years", rating: "4.7", sessions: "1.4k", initials: "AK", tone: "navy", availability: "Next: 7:00 PM" },
-    { name: "Neha Gupta", subject: "Science", category: "Teaching", experience: "5 years", rating: "4.8", sessions: "720", initials: "NG", tone: "purple", availability: "Available tomorrow" },
-  ];
+  const mentorCategories = ["All Subjects", ...new Set(mentors.map((mentor) => mentor.subject))];
   const visibleMentors = mentorCategory === "All Subjects"
     ? mentors
     : mentors.filter((mentor) => mentor.subject === mentorCategory);
@@ -114,7 +131,7 @@ export default function HomePage() {
       <section className="hero">
         <div className="container hero-grid">
           <div className="hero-copy">
-            <div className="eyebrow reference-eyebrow"><span className="eyebrow-line" /> India's Complete Exam Preparation Platform</div>
+            <div className="eyebrow reference-eyebrow"><span className="eyebrow-line" /> India&apos;s Complete Exam Preparation Platform</div>
             <h1>
               {locale === "hi" ? "होशियार तैयारी करें।" : "Prepare smarter."}
               <br />
@@ -267,7 +284,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mentor-section">
+      <section className="mentor-section" id="mentorship">
         <div className="container">
           <div className="mentor-heading">
             <div>
@@ -275,7 +292,10 @@ export default function HomePage() {
               <h2>{locale === "hi" ? "विषय विशेषज्ञ से सीखें" : "Learn from Subject Experts"}</h2>
               <p>{locale === "hi" ? "अपनी जरूरत के विषय चुनें और अनुभवी मेंटर से व्यक्तिगत मदद लें।" : "Choose a subject and get personalized guidance from an experienced mentor."}</p>
             </div>
-            <Link className="text-link" href="/contact">{locale === "hi" ? "सभी मेंटर देखें" : "View all mentors"} <ArrowRight size={16} /></Link>
+            <div className="mentor-heading-actions">
+              <Link className="text-link" href="/mentorship/apply">{locale === "hi" ? "मेंटर के रूप में आवेदन करें" : "Apply as a mentor"} <ArrowRight size={16} /></Link>
+              <Link className="text-link" href="/mentorship/manage">Tutor sign in</Link>
+            </div>
           </div>
 
           <div className="mentor-category-row" role="tablist" aria-label="Mentor subject categories">
@@ -296,33 +316,40 @@ export default function HomePage() {
                       English: "अंग्रेज़ी",
                       "General Knowledge": "सामान्य ज्ञान",
                       Science: "विज्ञान",
-                    } as Record<string, string>)[category]
+                    } as Record<string, string>)[category] ?? category
                   : category}
               </button>
             ))}
           </div>
 
-          <div className="mentor-grid">
-            {visibleMentors.map((mentor) => (
-              <article className="mentor-card" key={mentor.name}>
-                <div className="mentor-card-top">
-                  <div className={`mentor-avatar mentor-avatar-${mentor.tone}`} aria-hidden="true">{mentor.initials}</div>
-                  <span className="mentor-verified"><BadgeCheck size={15} /> Verified</span>
-                </div>
-                <h3>{mentor.name}</h3>
-                <p className="mentor-subject"><GraduationCap size={15} /> {mentor.subject}</p>
-                <div className="mentor-meta">
-                  <span><strong>{mentor.rating}</strong> ★ Rating</span>
-                  <span>{mentor.experience} experience</span>
-                  <span>{mentor.sessions} sessions</span>
-                </div>
-                <div className="mentor-availability"><span className="availability-dot" /> {mentor.availability}</div>
-                <Link className="mentor-action" href="/contact">
-                  <Video size={16} /> Book 1-to-1 Session <ArrowRight size={15} />
-                </Link>
-              </article>
-            ))}
-          </div>
+          {mentorsLoading ? <p className="mentor-directory-message" role="status">Loading mentors…</p>
+            : mentorsError ? <p className="mentor-directory-message" role="alert">{mentorsError}</p>
+              : visibleMentors.length ? <div className="mentor-grid">
+                {visibleMentors.map((mentor) => (
+                  <article className="mentor-card" key={mentor.id}>
+                    <div className="mentor-card-top">
+                      <div className="mentor-avatar" aria-hidden="true">
+                        {mentor.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}
+                        {mentor.photoUrl && <Image className="mentor-avatar-image" src={mentor.photoUrl} alt="" width={68} height={68} unoptimized onError={(event) => { event.currentTarget.style.display = "none"; }} />}
+                      </div>
+                      <span className="mentor-verified"><BadgeCheck size={15} /> Verified</span>
+                    </div>
+                    <h3>{mentor.name}</h3>
+                    <p className="mentor-subject"><GraduationCap size={15} /> {mentor.subject} · {mentor.category}</p>
+                    <p className="mentor-qualification">{mentor.qualification}</p>
+                    <div className="mentor-meta">
+                      <span>{mentor.experience} experience</span>
+                    </div>
+                    <div className="mentor-availability"><span className="availability-dot" /> {mentor.availability}</div>
+                    <Link className="mentor-action" href={`/mentors/${mentor.id}`}>
+                      View mentor profile <ArrowRight size={15} />
+                    </Link>
+                    <Link className="mentor-action" href="/contact">
+                      <Video size={16} /> Book 1-to-1 Session <ArrowRight size={15} />
+                    </Link>
+                  </article>
+                ))}
+              </div> : <div className="mentor-directory-empty"><p>No mentors are available yet. Check back soon or apply to become a mentor.</p><Link className="button button-secondary" href="/mentorship/apply">Apply as a mentor <ArrowRight size={16} /></Link></div>}
         </div>
       </section>
 

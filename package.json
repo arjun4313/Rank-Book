@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
     "db:init": "node scripts/init-db.mjs",
+    "db:migrate-mentorship": "node scripts/migrate-mentorship.mjs",
     "db:seed-exams": "node scripts/seed-exams.mjs",
     "db:grant-admin": "node scripts/grant-admin.mjs"
   },

@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowRight, BookOpen, CreditCard, FileQuestion, LayoutDashboard, ListTree, LogOut, Menu, Users, X } from "lucide-react";
+import { ArrowRight, BookOpen, CreditCard, FileQuestion, GraduationCap, LayoutDashboard, ListTree, LogOut, Menu, Users, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 type AdminUser = { id: string; name: string | null; phone: string };
 const navItems = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/catalog", label: "Exams & categories", icon: ListTree },
+  { href: "/admin/mentorship", label: "Mentorship", icon: GraduationCap },
   { href: "/admin/questions", label: "Questions", icon: FileQuestion },
   { href: "/admin/tests", label: "Tests", icon: BookOpen },
   { href: "/admin/students", label: "Students", icon: Users },

@@ -402,6 +402,62 @@ CREATE TABLE IF NOT EXISTS support_messages (
   CONSTRAINT fk_message_sender FOREIGN KEY (sender_user_id) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS mentorship_applications (
+  id CHAR(36) PRIMARY KEY,
+  user_id CHAR(36) NOT NULL,
+  full_name VARCHAR(120) NOT NULL,
+  photo_url VARCHAR(2048) NULL,
+  address TEXT NOT NULL,
+  qualification TEXT NOT NULL,
+  subject VARCHAR(160) NOT NULL,
+  exam_category VARCHAR(160) NOT NULL,
+  experience VARCHAR(120) NOT NULL,
+  status ENUM('pending','accepted','rejected') NOT NULL DEFAULT 'pending',
+  reviewed_by CHAR(36) NULL,
+  reviewed_at DATETIME(3) NULL,
+  created_at DATETIME(3) NOT NULL,
+  updated_at DATETIME(3) NOT NULL,
+  CONSTRAINT fk_mentorship_application_user FOREIGN KEY (user_id) REFERENCES users(id),
+  CONSTRAINT fk_mentorship_application_reviewer FOREIGN KEY (reviewed_by) REFERENCES users(id),
+  INDEX idx_mentorship_applications_status (status, created_at),
+  INDEX idx_mentorship_applications_user (user_id, created_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS mentor_profiles (
+  id CHAR(36) PRIMARY KEY,
+  application_id CHAR(36) NULL UNIQUE,
+  user_id CHAR(36) NULL UNIQUE,
+  name VARCHAR(120) NOT NULL,
+  photo_url VARCHAR(2048) NULL,
+  address TEXT NOT NULL,
+  qualification TEXT NOT NULL,
+  subject VARCHAR(160) NOT NULL,
+  exam_category VARCHAR(160) NOT NULL,
+  experience VARCHAR(120) NOT NULL,
+  seo_title VARCHAR(180) NULL,
+  seo_description VARCHAR(320) NULL,
+  weekly_availability JSON NULL,
+  availability VARCHAR(160) NOT NULL DEFAULT 'Available for bookings',
+  status ENUM('draft','published','archived') NOT NULL DEFAULT 'draft',
+  created_by CHAR(36) NOT NULL,
+  created_at DATETIME(3) NOT NULL,
+  updated_at DATETIME(3) NOT NULL,
+  CONSTRAINT fk_mentor_application FOREIGN KEY (application_id) REFERENCES mentorship_applications(id),
+  CONSTRAINT fk_mentor_user FOREIGN KEY (user_id) REFERENCES users(id),
+  CONSTRAINT fk_mentor_created_by FOREIGN KEY (created_by) REFERENCES users(id),
+  INDEX idx_mentor_profiles_public (status, subject, name)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS mentorship_photos (
+  id CHAR(36) PRIMARY KEY,
+  owner_user_id CHAR(36) NOT NULL,
+  mime_type ENUM('image/jpeg','image/png','image/webp') NOT NULL,
+  image_data MEDIUMBLOB NOT NULL,
+  created_at DATETIME(3) NOT NULL,
+  CONSTRAINT fk_mentorship_photo_owner FOREIGN KEY (owner_user_id) REFERENCES users(id),
+  INDEX idx_mentorship_photos_owner (owner_user_id, created_at)
+) ENGINE=InnoDB;
+
 INSERT IGNORE INTO roles (id, name) VALUES
   ('00000000-0000-4000-8000-000000000001', 'student'),
   ('00000000-0000-4000-8000-000000000002', 'admin'),

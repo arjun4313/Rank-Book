@@ -69,13 +69,15 @@ The scoring unit tests run under Node's built-in test runner. A MySQL server is 
 - Student dashboard, profile, order history, support ticket creation, test instructions, server-owned attempts, answer persistence, timeout handling while the attempt page is active, server-side scoring, answer review, and provisional cohort rank/percentile.
 - Admin role gate, dashboard, question draft creation/validation/publication, test composition from published questions, student/order views, and audit records for question/test actions.
 - Admin exam catalog management for adding categories and exams; test-series and test authoring is available in Test management.
+- Mentorship applications at `/mentorship/apply`; administrators can review, accept/reject, edit applicant profiles, and manage published mentors at `/admin/mentorship`.
+- Mentor profiles support uploaded JPEG/PNG/WebP photos (stored in MySQL, up to 3 MB), custom SEO title/description, and weekly availability. To update an existing database, run `npm run db:migrate-mentorship` with `DATABASE_URL` set to the authorized app database. A tutor can manage their own weekly slots at `/mentorship/manage` after an admin links their registered phone account to the mentor profile.
 - Razorpay order creation/checkout only when provider keys are configured; signed `payment.captured` webhook verifies amount/currency/order before granting entitlement.
 
 ## Known limitations before public/production launch
 
 - No MySQL server is bundled. This workspace environment currently has Node.js/npm but does not have a detectable MySQL server or Docker runtime; database-backed flows need a configured MySQL instance before end-to-end validation.
 - The SMS/OTP vendor adapter, provider approval, real webhook endpoint deployment, payment reconciliation job, refund handling, invoice/tax rules, and operational notifications still need implementation/configuration and review.
-- Public exam discovery reads published categories and exams from the database. Other learning-library cards still include static sample entries. Admin material/current-affairs authoring, full localization coverage, and durable media upload are not yet wired to these pages.
+- Public exam discovery reads published categories and exams from the database. Other learning-library cards still include static sample entries. Admin material/current-affairs authoring and full localization coverage are not yet wired to these pages.
 - Admin currently has broad `admin`/`owner` role gating, not a complete fine-grained permission editor. Use only trusted staff accounts.
 - Test result rank/percentile is provisional for the attempts currently evaluated; no cohort-close scheduler exists. The active browser submits at the timer boundary; if a connection is unavailable, the student must reconnect and submit saved answers.
 - Rank/percentile display is based on the active test-version cohort. Policies for invalid questions, attempts, refunds, taxes, and result corrections need approval.

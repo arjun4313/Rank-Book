@@ -11,6 +11,7 @@ if (!connectionString) {
 } else {
   const parsed = new URL(connectionString);
   const database = decodeURIComponent(parsed.pathname.replace(/^\//, ""));
+  if (!database) throw new Error("DATABASE_URL must include the application database name.");
   const connection = await mysql.createConnection({
     host: parsed.hostname,
     port: parsed.port ? Number(parsed.port) : 3306,
@@ -24,7 +25,13 @@ if (!connectionString) {
     timezone: "Z",
   });
   try {
-    await connection.query(`CREATE DATABASE IF NOT EXISTS \`${database.replaceAll("`", "``")}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci`);
+    const [schemas] = await connection.execute(
+      "SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?",
+      [database],
+    );
+    if (!schemas.length) {
+      await connection.query(`CREATE DATABASE \`${database.replaceAll("`", "``")}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci`);
+    }
     await connection.changeUser({ database });
     const schema = await readFile(new URL("../database/schema.sql", import.meta.url), "utf8");
     await connection.query(schema);
