@@ -1,6 +1,9 @@
 import { readFile } from "node:fs/promises";
 import mysql from "mysql2/promise";
+import { loadLocalEnv } from "./load-local-env.mjs";
+import { seedExamCatalog } from "./seed-exams.mjs";
 
+await loadLocalEnv();
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
   console.error("Set DATABASE_URL before initializing the database.");
@@ -13,6 +16,10 @@ if (!connectionString) {
     port: parsed.port ? Number(parsed.port) : 3306,
     user: decodeURIComponent(parsed.username),
     password: decodeURIComponent(parsed.password),
+    ssl: {
+      minVersion: "TLSv1.2",
+      rejectUnauthorized: true,
+    },
     multipleStatements: true,
     timezone: "Z",
   });
@@ -21,7 +28,8 @@ if (!connectionString) {
     await connection.changeUser({ database });
     const schema = await readFile(new URL("../database/schema.sql", import.meta.url), "utf8");
     await connection.query(schema);
-    console.log("RANKBOOK schema and sample content are ready.");
+    const seeded = await seedExamCatalog(connection);
+    console.log(`RANKBOOK schema is ready with ${seeded.exams} exams in ${seeded.categories} categories.`);
   } finally {
     await connection.end();
   }

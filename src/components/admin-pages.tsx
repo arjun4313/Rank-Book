@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowRight, BookOpen, CreditCard, FileQuestion, LayoutDashboard, LogOut, Menu, Users, X } from "lucide-react";
+import { ArrowRight, BookOpen, CreditCard, FileQuestion, LayoutDashboard, ListTree, LogOut, Menu, Users, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 type AdminUser = { id: string; name: string | null; phone: string };
 const navItems = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
+  { href: "/admin/catalog", label: "Exams & categories", icon: ListTree },
   { href: "/admin/questions", label: "Questions", icon: FileQuestion },
   { href: "/admin/tests", label: "Tests", icon: BookOpen },
   { href: "/admin/students", label: "Students", icon: Users },
@@ -17,31 +18,54 @@ const navItems = [
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AdminUser | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "denied" | "error">("loading");
+  const [accessError, setAccessError] = useState("Admin service is unavailable.");
+  const [accessCheckAttempt, setAccessCheckAttempt] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const path = usePathname();
   const router = useRouter();
 
   useEffect(() => {
     let active = true;
-    fetch("/api/v1/admin/overview").then(async (response) => {
-      if (response.status === 401 || response.status === 403) return { status: "denied" as const };
-      if (!response.ok) throw new Error("Admin service is unavailable.");
-      const me = await fetch("/api/v1/auth/me");
-      if (!me.ok) throw new Error("Could not load admin account.");
-      const data = await me.json() as { user: AdminUser };
-      return { status: "ready" as const, user: data.user };
-    }).then((result) => {
-      if (!active) return;
-      if (result.status === "ready") { setUser(result.user); setStatus("ready"); }
-      else setStatus(result.status);
-    }).catch(() => { if (active) setStatus("error"); });
-    return () => { active = false; };
-  }, []);
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15000);
+    async function checkAccess() {
+      try {
+        const response = await fetch("/api/v1/admin/overview", { signal: controller.signal });
+        if (response.status === 401 || response.status === 403) {
+          if (active) setStatus("denied");
+          return;
+        }
+        const result = await response.json() as { error?: { message?: string } };
+        if (!response.ok) throw new Error(result.error?.message ?? "Admin service is unavailable.");
+        const me = await fetch("/api/v1/auth/me", { signal: controller.signal });
+        const account = await me.json() as { user?: AdminUser; error?: { message?: string } };
+        if (!me.ok || !account.user) throw new Error(account.error?.message ?? "Could not load admin account.");
+        if (active) {
+          setUser(account.user);
+          setStatus("ready");
+        }
+      } catch (reason) {
+        if (!active) return;
+        setAccessError(reason instanceof DOMException && reason.name === "AbortError"
+          ? "Admin access check timed out. Check the database connection, then retry."
+          : reason instanceof Error ? reason.message : "Admin service is unavailable.");
+        setStatus("error");
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    }
+    void checkAccess();
+    return () => {
+      active = false;
+      controller.abort();
+      window.clearTimeout(timeout);
+    };
+  }, [accessCheckAttempt]);
 
   async function logout() { await fetch("/api/v1/auth/logout", { method: "POST" }); router.replace("/login"); }
   if (status === "loading") return <div className="container content-page"><div className="loading-panel">Checking administrator access…</div></div>;
-  if (status === "denied") return <div className="container content-page"><div className="empty-state"><h1>Administrator access required</h1><p>Sign in with an authorized RANKBOOK staff account.</p><Link className="button button-primary" href="/login">Sign in</Link></div></div>;
-  if (status === "error") return <div className="container content-page"><div className="empty-state"><h1>Admin workspace unavailable</h1><p>Check that the API and database are configured, then retry.</p><button className="button button-secondary" onClick={() => window.location.reload()}>Try again</button></div></div>;
+  if (status === "denied") return <div className="container content-page"><div className="empty-state"><h1>Administrator access required</h1><p>Sign in with an authorized RANKBOOK staff account. If you have not been granted the admin role yet, run the grant-admin command after signing in once.</p><Link className="button button-primary" href="/login">Sign in</Link></div></div>;
+  if (status === "error") return <div className="container content-page"><div className="empty-state"><h1>Admin workspace unavailable</h1><p role="alert">{accessError}</p><button className="button button-secondary" onClick={() => { setStatus("loading"); setAccessCheckAttempt((value) => value + 1); }}>Try again</button></div></div>;
 
   return <div className="admin-shell">
     <aside className={`admin-sidebar ${menuOpen ? "is-open" : ""}`}><div className="admin-brand"><Link className="brand" href="/admin"><span className="brand-mark"><BookOpen size={19} /></span><span>RANK<span>BOOK</span></span></Link><span className="admin-badge">ADMIN</span><button className="sidebar-close" onClick={() => setMenuOpen(false)} aria-label="Close admin navigation"><X size={20} /></button></div><p className="sidebar-label">WORKSPACE</p><nav aria-label="Admin navigation">{navItems.map(({ href, label, icon: Icon }) => <Link className={`sidebar-link ${path === href ? "active" : ""}`} href={href} key={href} onClick={() => setMenuOpen(false)}><Icon size={18} /><span>{label}</span></Link>)}</nav><div className="sidebar-user"><span className="avatar">{(user?.name?.[0] ?? "A").toUpperCase()}</span><div><strong>{user?.name || "Administrator"}</strong><small>Staff workspace</small></div></div><button className="sidebar-logout" onClick={logout}><LogOut size={17} /> Sign out</button></aside>
@@ -124,6 +148,107 @@ export function AdminQuestions() {
     refresh();
   }
   return <div className="admin-page"><div className="student-page-heading"><div><span className="section-kicker">CONTENT</span><h1>Question management</h1><p>Create, review, and publish versioned questions.</p></div><button className="button button-primary" onClick={() => setFormOpen(!formOpen)}>{formOpen ? "Close editor" : "Create question"}</button></div>{message && <p className="notice-message" role="status">{message}</p>}{formOpen && <form className="content-panel admin-form" onSubmit={createQuestion}><h2>New question draft</h2><label>Subject<select name="subjectId" required defaultValue=""><option value="" disabled>Select subject</option>{subjects.map((subject) => <option value={subject.id} key={subject.id}>{subject.name}</option>)}</select></label><label>Question prompt<textarea name="prompt" rows={3} required minLength={8} /></label><label>Answer options (one per line)<textarea name="options" rows={4} required placeholder={"Option one\nOption two\nOption three\nOption four"} /></label><div className="form-two-col"><label>Correct option number<input name="correctOption" type="number" min={1} max={6} defaultValue={1} required /><small>Numbering starts at 1.</small></label><label>Marks for correct<input name="marksCorrect" type="number" min={0.1} step="0.1" defaultValue={1} required /></label><label>Penalty for wrong<input name="marksWrong" type="number" min={0} step="0.1" defaultValue={0} required /></label></div><label>Explanation<textarea name="explanation" rows={2} /></label><button className="button button-primary" disabled={busy}>{busy ? "Saving…" : "Save as draft"}</button></form>}<DataTable rows={rows} loading={loading} error={error} columns={["prompt", "subject", "status", "version", "updatedAt"]} onAction={(row) => row.status === "draft" ? void publish(String(row.id)) : undefined} actionLabel="Publish" /></div>;
+}
+
+type CatalogCategory = { id: string; name: string; slug: string; examCount: number };
+type CatalogExam = { id: string; name: string; slug: string; categoryId: string; category: string };
+
+export function AdminCatalog() {
+  const [categories, setCategories] = useState<CatalogCategory[]>([]);
+  const [exams, setExams] = useState<CatalogExam[]>([]);
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const [examOpen, setExamOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [revision, setRevision] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/v1/admin/catalog")
+      .then(async (response) => {
+        const data = await response.json() as { categories?: CatalogCategory[]; exams?: CatalogExam[]; error?: { message?: string } };
+        if (!response.ok) throw new Error(data.error?.message ?? "Could not load the exam catalog.");
+        if (active) {
+          setCategories(data.categories ?? []);
+          setExams(data.exams ?? []);
+          setError("");
+        }
+      })
+      .catch((reason) => {
+        if (active) setError(reason instanceof Error ? reason.message : "Could not load the exam catalog.");
+      });
+    return () => { active = false; };
+  }, [revision]);
+
+  async function createCatalogItem(event: React.FormEvent<HTMLFormElement>, type: "category" | "exam") {
+    event.preventDefault();
+    setBusy(true);
+    setMessage("");
+    setError("");
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
+    try {
+      const response = await fetch("/api/v1/admin/catalog", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type,
+          name: form.get("name"),
+          sortOrder: Number(form.get("sortOrder") || 0),
+          ...(type === "exam" ? { categoryId: form.get("categoryId") } : {}),
+        }),
+      });
+      const data = await response.json() as { error?: { message?: string } };
+      if (!response.ok) throw new Error(data.error?.message ?? "Could not save this catalog item.");
+      setMessage(type === "category" ? "Exam category added." : "Exam added to the catalog.");
+      formElement.reset();
+      if (type === "category") setCategoryOpen(false);
+      else setExamOpen(false);
+      setRevision((value) => value + 1);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not save this catalog item.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const filteredExams = exams.filter((exam) => `${exam.name} ${exam.category}`.toLowerCase().includes(query.trim().toLowerCase()));
+
+  return <div className="admin-page">
+    <div className="student-page-heading">
+      <div><span className="section-kicker">CONTENT</span><h1>Exam catalog</h1><p>Add categories and examinations. Use Test management to add series and tests.</p></div>
+      <div className="admin-heading-actions">
+        <button className="button button-secondary" type="button" onClick={() => setCategoryOpen((value) => !value)}>{categoryOpen ? "Close category" : "Add category"}</button>
+        <button className="button button-primary" type="button" onClick={() => setExamOpen((value) => !value)}>{examOpen ? "Close exam" : "Add exam"}</button>
+      </div>
+    </div>
+    {message && <p className="notice-message" role="status">{message}</p>}
+    {error && <p className="form-error" role="alert">{error}</p>}
+    {categoryOpen && <form className="content-panel admin-form" onSubmit={(event) => void createCatalogItem(event, "category")}>
+      <h2>New exam category</h2>
+      <label>Category name<input name="name" required minLength={2} maxLength={160} /></label>
+      <label>Display order<input name="sortOrder" type="number" min={0} max={32767} defaultValue={categories.length + 1} /></label>
+      <button className="button button-primary" disabled={busy}>{busy ? "Saving…" : "Add category"}</button>
+    </form>}
+    {examOpen && <form className="content-panel admin-form" onSubmit={(event) => void createCatalogItem(event, "exam")}>
+      <h2>New examination</h2>
+      <label>Category<select name="categoryId" required defaultValue=""><option value="" disabled>Select category</option>{categories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}</select></label>
+      <label>Exam name<input name="name" required minLength={2} maxLength={180} /></label>
+      <label>Display order<input name="sortOrder" type="number" min={0} max={32767} defaultValue={0} /></label>
+      <button className="button button-primary" disabled={busy || categories.length === 0}>{busy ? "Saving…" : "Add exam"}</button>
+    </form>}
+    <section className="content-panel">
+      <h2>Categories <small>({categories.length})</small></h2>
+      {categories.length ? <div className="admin-action-links">{categories.map((category) => <div key={category.id}><ListTree size={19} /><span><strong>{category.name}</strong><small>{category.examCount} exams · {category.slug}</small></span></div>)}</div> : <p>No categories found.</p>}
+    </section>
+    <section className="content-panel">
+      <div className="student-page-heading"><div><h2>Exams <small>({exams.length})</small></h2></div><label className="catalog-search"><span className="sr-only">Search exams</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search exams or categories" /></label></div>
+      {filteredExams.length ? <div className="data-table-wrap"><table className="data-table"><thead><tr><th>Exam</th><th>Category</th><th>Slug</th></tr></thead><tbody>{filteredExams.map((exam) => <tr key={exam.id}><td>{exam.name}</td><td>{exam.category}</td><td>{exam.slug}</td></tr>)}</tbody></table></div> : <p>{exams.length ? "No exams match your search." : "No exams found."}</p>}
+    </section>
+    <p><Link className="card-link" href="/admin/tests">Manage test series and tests <ArrowRight size={16} /></Link></p>
+  </div>;
 }
 
 export function AdminTests() {

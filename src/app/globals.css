@@ -940,6 +940,9 @@ h1, h2, h3, p { margin-top: 0; }
   .admin-metric-grid { grid-template-columns: repeat(2, 1fr); }
   .test-player-body { grid-template-columns: minmax(0, 1fr) 220px; }
 }
+@media (min-width: 761px) and (max-width: 1400px) {
+  .hero { background-position: left top, right 52%; }
+}
 @media (max-width: 760px) {
   .container { width: min(100% - 36px, 600px); }
   .hero {

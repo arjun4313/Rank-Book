@@ -6,14 +6,16 @@ export async function GET() {
       `SELECT s.id, s.slug, s.title, s.is_trending AS isTrending,
               e.name AS exam,
               COUNT(DISTINCT t.id) AS testCount,
-              COALESCE(MIN(t.access_type), 'paid') AS accessType
+              COALESCE(MIN(t.access_type), 'paid') AS accessType,
+              MAX(p.price_paise) AS pricePaise,
+              MAX(p.slug) AS productSlug
        FROM test_series s
        JOIN exams e ON e.id = s.exam_id
        LEFT JOIN tests t ON t.test_series_id = s.id AND t.status = 'published'
+       LEFT JOIN products p ON p.target_id = s.id AND p.product_type = 'series' AND p.status = 'published'
        WHERE s.status = 'published'
        GROUP BY s.id, s.slug, s.title, s.is_trending, e.name
-       HAVING s.is_trending = TRUE
-       ORDER BY s.published_at DESC`,
+       ORDER BY s.is_trending DESC, s.published_at DESC, s.title`,
     );
     return Response.json({ series: rows });
   } catch (error) {

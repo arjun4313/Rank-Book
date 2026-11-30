@@ -13,6 +13,10 @@ export function getPool() {
     user: decodeURIComponent(parsed.username),
     password: decodeURIComponent(parsed.password),
     database: parsed.pathname.replace(/^\//, ""),
+    ssl: {
+      minVersion: "TLSv1.2",
+      rejectUnauthorized: true,
+    },
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,

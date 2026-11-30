@@ -20,22 +20,45 @@ const popularExams = [
   { name: "Banking", category: "Banking", icon: Landmark, style: "cyan" },
 ];
 
+type FinderCategory = { id: string; name: string; exams: Array<{ id: string; slug: string; name: string }> };
+
 export default function HomePage() {
   const { t, locale } = useLocale();
   const [query, setQuery] = useState("");
   const [examCategory, setExamCategory] = useState("SSC");
   const [mentorCategory, setMentorCategory] = useState("All Subjects");
   const [showAllExams, setShowAllExams] = useState(false);
-  const [uploadedTrending, setUploadedTrending] = useState<Array<{ id: string; slug: string; title: string; exam: string; testCount: number; accessType: string }>>([]);
+  const [finderCategories, setFinderCategories] = useState<FinderCategory[]>([]);
+  const [uploadedTrending, setUploadedTrending] = useState<Array<{ id: string; slug: string; title: string; exam: string; testCount: number; accessType: string; isTrending: boolean }>>([]);
   useEffect(() => {
     let active = true;
     fetch("/api/v1/test-series")
       .then((response) => response.ok ? response.json() : Promise.resolve({ series: [] }))
       .then((data: { series?: typeof uploadedTrending }) => {
-        if (active) setUploadedTrending(data.series ?? []);
+        if (active) setUploadedTrending((data.series ?? []).filter((item) => item.isTrending));
       })
       .catch(() => {
         if (active) setUploadedTrending([]);
+      });
+    return () => { active = false; };
+  }, []);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/v1/exams")
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Unable to load exam categories.");
+        return response.json() as Promise<{ categories?: FinderCategory[] }>;
+      })
+      .then((data) => {
+        if (active) {
+          setFinderCategories(data.categories ?? []);
+          setExamCategory((current) => data.categories?.some((category) => category.name === current)
+            ? current
+            : data.categories?.[0]?.name ?? "");
+        }
+      })
+      .catch(() => {
+        if (active) setFinderCategories([]);
       });
     return () => { active = false; };
   }, []);
@@ -44,30 +67,9 @@ export default function HomePage() {
     return trimmed ? exams.filter((exam) => `${exam.name} ${exam.category}`.toLowerCase().includes(trimmed)).slice(0, 5) : [];
   }, [query]);
 
-  const examCategoryTabs = [
-    "SSC",
-    "UPSC",
-    "Railways",
-    "Banking",
-    "Teaching",
-    "Defence",
-    "State PSC",
-  ];
-
-  const examChoices = [
-    { name: "BPSC", category: "State PSC", tone: "blue" },
-    { name: "UPSC", category: "UPSC", tone: "navy" },
-    { name: "SSC", category: "SSC", tone: "red" },
-    { name: "Railway", category: "Railways", tone: "red" },
-    { name: "Banking", category: "Banking", tone: "blue" },
-    { name: "Teaching", category: "Teaching", tone: "blue" },
-    { name: "Defence", category: "Defence", tone: "navy" },
-    { name: "Police", category: "State PSC", tone: "navy" },
-  ];
-
-  const visibleExamChoices = examChoices
-    .filter((exam) => exam.category === examCategory)
-    .slice(0, showAllExams ? 20 : 8);
+  const examCategoryTabs = finderCategories.map((category) => category.name);
+  const selectedFinderCategory = finderCategories.find((category) => category.name === examCategory);
+  const visibleExamChoices = (selectedFinderCategory?.exams ?? []).slice(0, showAllExams ? selectedFinderCategory?.exams.length : 8);
 
   const uploadedBySlug = new Set(uploadedTrending.map((item) => item.slug));
   const trendingSeries = [
@@ -187,11 +189,10 @@ export default function HomePage() {
 
           <div className="exam-choice-grid">
             {visibleExamChoices.map((exam) => {
-              const matchingExam = exams.find((item) => item.name === exam.name);
-              const href = matchingExam ? `/exams/${matchingExam.slug}` : "/exams";
+              const href = `/exams/${exam.slug}`;
               return (
                 <Link className="exam-choice-card" href={href} key={exam.name}>
-                  <span className={`exam-choice-badge ${exam.tone}`} aria-hidden="true">
+                  <span className="exam-choice-badge blue" aria-hidden="true">
                     <span>{exam.name.split(" ").map((word) => word[0]).join("").slice(0, 3)}</span>
                   </span>
                   <strong>{exam.name}</strong>
@@ -200,13 +201,13 @@ export default function HomePage() {
             })}
           </div>
 
-          {examChoices.filter((exam) => exam.category === examCategory).length > 8 && (
+          {(selectedFinderCategory?.exams.length ?? 0) > 8 && (
             <button
               type="button"
               className="exam-choice-more"
               onClick={() => setShowAllExams((current) => !current)}
             >
-              {showAllExams ? "View Less" : "View 20 More"}
+              {showAllExams ? "View Less" : "View all"}
             </button>
           )}
         </div>
