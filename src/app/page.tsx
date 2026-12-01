@@ -22,7 +22,17 @@ const popularExams = [
 ];
 
 type FinderCategory = { id: string; name: string; exams: Array<{ id: string; slug: string; name: string }> };
-type MentorDirectoryEntry = import("@/lib/mentor-directory").PublicMentor;
+type MentorDirectoryEntry = import("@/lib/mentor-directory").PublicMentor & { isDemo?: boolean };
+const demoMentors: MentorDirectoryEntry[] = [
+  { id: "demo-quantitative-aptitude", name: "Demo Mentor 1", photoUrl: null, qualification: "Sample profile for preview — replace with published mentor details.", subject: "Quantitative Aptitude", category: "Sample", experience: "Demo profile", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
+  { id: "demo-reasoning", name: "Demo Mentor 2", photoUrl: null, qualification: "Sample profile for preview — replace with published mentor details.", subject: "Reasoning", category: "Sample", experience: "Demo profile", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
+  { id: "demo-english", name: "Demo Mentor 3", photoUrl: null, qualification: "Sample profile for preview — replace with published mentor details.", subject: "English", category: "Sample", experience: "Demo profile", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
+  { id: "demo-general-knowledge", name: "Demo Mentor 4", photoUrl: null, qualification: "Sample profile for preview — replace with published mentor details.", subject: "General Knowledge", category: "Sample", experience: "Demo profile", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
+  { id: "demo-general-studies", name: "Demo Mentor 5", photoUrl: null, qualification: "Sample profile for preview — replace with published mentor details.", subject: "General Studies", category: "Sample", experience: "Demo profile", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
+  { id: "demo-science", name: "Demo Mentor 6", photoUrl: null, qualification: "Sample profile for preview — replace with published mentor details.", subject: "Science", category: "Sample", experience: "Demo profile", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
+  { id: "demo-history", name: "Demo Mentor 7", photoUrl: null, qualification: "Sample profile for preview — replace with published mentor details.", subject: "History", category: "Sample", experience: "Demo profile", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
+  { id: "demo-computer-awareness", name: "Demo Mentor 8", photoUrl: null, qualification: "Sample profile for preview — replace with published mentor details.", subject: "Computer Awareness", category: "Sample", experience: "Demo profile", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
+];
 
 export default function HomePage() {
   const { t, locale } = useLocale();
@@ -121,10 +131,14 @@ export default function HomePage() {
       })),
   ].slice(0, 8);
 
-  const mentorCategories = ["All Subjects", ...new Set(mentors.map((mentor) => mentor.subject))];
-  const visibleMentors = mentorCategory === "All Subjects"
-    ? mentors
-    : mentors.filter((mentor) => mentor.subject === mentorCategory);
+  const homepageMentors = mentorsLoading ? [] : [
+    ...mentors.slice(0, 8),
+    ...demoMentors.slice(0, Math.max(0, 8 - mentors.length)),
+  ];
+  const visibleMentors = (mentorCategory === "All Subjects"
+    ? homepageMentors
+    : homepageMentors.filter((mentor) => mentor.subject === mentorCategory)
+  ).slice(0, 8);
 
   return (
     <>
@@ -298,8 +312,11 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="mentor-category-row" role="tablist" aria-label="Mentor subject categories">
-            {mentorCategories.map((category) => (
+          {mentorsError && <p className="mentor-demo-notice" role="alert">Published mentors could not be loaded. Showing clearly marked demo profiles for preview.</p>}
+          {!mentorsLoading && !mentorsError && mentors.length === 0 && <p className="mentor-demo-notice" role="status">No published mentors yet. Showing clearly marked demo profiles for preview.</p>}
+
+          <div className="mentor-category-row" role="tablist" aria-label="Filter mentors by subject">
+            {["All Subjects", ...new Set(homepageMentors.map((mentor) => mentor.subject))].map((category) => (
               <button
                 type="button"
                 role="tab"
@@ -308,23 +325,13 @@ export default function HomePage() {
                 key={category}
                 onClick={() => setMentorCategory(category)}
               >
-                {locale === "hi"
-                  ? ({
-                      "All Subjects": "सभी विषय",
-                      "Quantitative Aptitude": "परिमाणात्मक",
-                      Reasoning: "रीजनिंग",
-                      English: "अंग्रेज़ी",
-                      "General Knowledge": "सामान्य ज्ञान",
-                      Science: "विज्ञान",
-                    } as Record<string, string>)[category] ?? category
-                  : category}
+                {locale === "hi" && category === "All Subjects" ? "सभी विषय" : category}
               </button>
             ))}
           </div>
 
           {mentorsLoading ? <p className="mentor-directory-message" role="status">Loading mentors…</p>
-            : mentorsError ? <p className="mentor-directory-message" role="alert">{mentorsError}</p>
-              : visibleMentors.length ? <div className="mentor-grid">
+            : visibleMentors.length ? <div className="mentor-grid">
                 {visibleMentors.map((mentor) => (
                   <article className="mentor-card" key={mentor.id}>
                     <div className="mentor-card-top">
@@ -332,7 +339,9 @@ export default function HomePage() {
                         {mentor.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}
                         {mentor.photoUrl && <Image className="mentor-avatar-image" src={mentor.photoUrl} alt="" width={68} height={68} unoptimized onError={(event) => { event.currentTarget.style.display = "none"; }} />}
                       </div>
-                      <span className="mentor-verified"><BadgeCheck size={15} /> Verified</span>
+                      {mentor.isDemo
+                        ? <span className="mentor-demo-badge">Demo profile</span>
+                        : <span className="mentor-verified"><BadgeCheck size={15} /> Verified</span>}
                     </div>
                     <h3>{mentor.name}</h3>
                     <p className="mentor-subject"><GraduationCap size={15} /> {mentor.subject} · {mentor.category}</p>
@@ -340,13 +349,17 @@ export default function HomePage() {
                     <div className="mentor-meta">
                       <span>{mentor.experience} experience</span>
                     </div>
-                    <div className="mentor-availability"><span className="availability-dot" /> {mentor.availability}</div>
-                    <Link className="mentor-action" href={`/mentors/${mentor.id}`}>
-                      View mentor profile <ArrowRight size={15} />
-                    </Link>
-                    <Link className="mentor-action" href="/contact">
-                      <Video size={16} /> Book 1-to-1 Session <ArrowRight size={15} />
-                    </Link>
+                    <div className={`mentor-availability${mentor.isDemo ? " mentor-demo-availability" : ""}`}><span className="availability-dot" /> {mentor.availability}</div>
+                    {mentor.isDemo
+                      ? <Link className="mentor-action" href="/contact">Enquire about {mentor.subject} <ArrowRight size={15} /></Link>
+                      : <>
+                        <Link className="mentor-action" href={`/mentors/${mentor.id}`}>
+                          View mentor profile <ArrowRight size={15} />
+                        </Link>
+                        <Link className="mentor-action" href="/contact">
+                          <Video size={16} /> Book 1-to-1 Session <ArrowRight size={15} />
+                        </Link>
+                      </>}
                   </article>
                 ))}
               </div> : <div className="mentor-directory-empty"><p>No mentors are available yet. Check back soon or apply to become a mentor.</p><Link className="button button-secondary" href="/mentorship/apply">Apply as a mentor <ArrowRight size={16} /></Link></div>}

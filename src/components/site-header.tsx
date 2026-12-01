@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ChevronDown, ChevronRight, GraduationCap, Menu, Search, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
 import { LanguageSwitch } from "@/components/language-switch";
 
@@ -17,6 +17,28 @@ export function SiteHeader() {
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
   const [examMenuError, setExamMenuError] = useState("");
   const [examLoadAttempt, setExamLoadAttempt] = useState(0);
+  const examMenuCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const openExamMenu = () => {
+    if (examMenuCloseTimer.current) clearTimeout(examMenuCloseTimer.current);
+    examMenuCloseTimer.current = null;
+    setExamMenuOpen(true);
+  };
+  const closeExamMenu = () => {
+    if (examMenuCloseTimer.current) clearTimeout(examMenuCloseTimer.current);
+    examMenuCloseTimer.current = null;
+    setExamMenuOpen(false);
+  };
+  const scheduleExamMenuClose = () => {
+    if (examMenuCloseTimer.current) clearTimeout(examMenuCloseTimer.current);
+    examMenuCloseTimer.current = setTimeout(closeExamMenu, 180);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (examMenuCloseTimer.current) clearTimeout(examMenuCloseTimer.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!examMenuOpen || examCategories !== null) return;
@@ -54,10 +76,10 @@ export function SiteHeader() {
           <Link className="main-nav-home" href="/" onClick={() => setMenuOpen(false)}>Home</Link>
           <div
             className={`exam-menu${examMenuOpen ? " is-open" : ""}`}
-            onMouseEnter={() => setExamMenuOpen(true)}
-            onMouseLeave={() => setExamMenuOpen(false)}
+            onMouseEnter={openExamMenu}
+            onMouseLeave={scheduleExamMenuClose}
             onKeyDown={(event) => {
-              if (event.key === "Escape") setExamMenuOpen(false);
+              if (event.key === "Escape") closeExamMenu();
             }}
           >
             <button
@@ -65,7 +87,7 @@ export function SiteHeader() {
               type="button"
               aria-expanded={examMenuOpen}
               aria-controls="exam-mega-menu"
-              onClick={() => setExamMenuOpen(true)}
+              onClick={openExamMenu}
             >
               Exams <ChevronDown size={15} aria-hidden="true" />
             </button>
