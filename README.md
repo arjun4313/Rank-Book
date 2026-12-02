@@ -41,13 +41,14 @@ The approved product and UI/UX handoff documents are:
    npm run dev
    ```
 
-7. Open `http://localhost:3000`. To grant staff access, create/sign in to the intended phone account first, then run:
+7. Open `http://localhost:3000`. Create/sign in to the intended phone account once, then configure its admin email and a separate RANKBOOK password:
 
    ```powershell
-   npm run db:grant-admin -- +919876543210
+   npm run db:migrate-admin-login
+   npm run db:setup-admin-login -- +919876543210 admin@gmail.com
    ```
 
-   The command reads `.env.local` or `.env`, uses TLS for TiDB Cloud, and grants the broad admin role to that existing account. Use it only for a controlled local/staging account, then refresh `/admin`.
+   The setup command reads the password privately in the terminal, grants the admin role to that existing account, and stores a salted password hash. Use the RANKBOOK password at `/admin/login`; never enter the Google account password. Run the migration command for databases initialized before this feature. Both commands read `.env.local` or `.env` and use TLS for TiDB Cloud.
 
 ## Checks
 
@@ -66,6 +67,7 @@ The scoring unit tests run under Node's built-in test runner. A MySQL server is 
 - Public exam, test-series, pricing, study-material, PYQ, and current-affairs discovery.
 - English/Hindi UI language switch and seeded Hindi sample questions.
 - Phone OTP auth with a 15-minute signed access cookie, rotating refresh cookie, revocable database sessions, phone/IP-hash request limits, and local development-only OTP.
+- Separate `/admin/login` email/password sign-in for authorized staff, with scrypt password hashes and rate-limited failed attempts.
 - Student dashboard, profile, order history, support ticket creation, test instructions, server-owned attempts, answer persistence, timeout handling while the attempt page is active, server-side scoring, answer review, and provisional cohort rank/percentile.
 - Admin role gate, dashboard, question draft creation/validation/publication, test composition from published questions, student/order views, and audit records for question/test actions.
 - Admin exam catalog management for adding categories and exams; test-series and test authoring is available in Test management.

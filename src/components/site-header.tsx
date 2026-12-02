@@ -1,25 +1,40 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, ChevronRight, GraduationCap, Menu, Search, X } from "lucide-react";
+import { BookOpen, BookOpenText, BriefcaseBusiness, ChevronDown, ChevronRight, Files, GraduationCap, Menu, Newspaper, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
 import { LanguageSwitch } from "@/components/language-switch";
+import { ThemeSwitch } from "@/components/theme-switch";
 
 type HeaderExam = { id: string; slug: string; name: string };
 type HeaderExamCategory = { id: string; slug: string; name: string; exams: HeaderExam[] };
+
+const freeContentItems = [
+  { href: "/current-affairs", label: "Current Affairs", description: "Daily digest", icon: Newspaper },
+  { href: "/magazines", label: "Monthly Magazine", description: "PDF editions", icon: BookOpenText },
+  { href: "/jobs", label: "Sarkari Jobs", description: "Latest job updates", icon: BriefcaseBusiness },
+  { href: "/pyq", label: "Previous Papers", description: "PYQ by exam", icon: Files },
+  { href: "/ebooks", label: "Free Ebooks", description: "Download & read", icon: BookOpen },
+  { href: "/study-material", label: "Study Material", description: "Notes & handouts", icon: GraduationCap },
+];
 
 export function SiteHeader() {
   const { t } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
   const [examMenuOpen, setExamMenuOpen] = useState(false);
+  const [freeContentMenuOpen, setFreeContentMenuOpen] = useState(false);
   const [examCategories, setExamCategories] = useState<HeaderExamCategory[] | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
   const [examMenuError, setExamMenuError] = useState("");
   const [examLoadAttempt, setExamLoadAttempt] = useState(0);
   const examMenuCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const freeContentCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const openExamMenu = () => {
+    if (freeContentCloseTimer.current) clearTimeout(freeContentCloseTimer.current);
+    freeContentCloseTimer.current = null;
+    setFreeContentMenuOpen(false);
     if (examMenuCloseTimer.current) clearTimeout(examMenuCloseTimer.current);
     examMenuCloseTimer.current = null;
     setExamMenuOpen(true);
@@ -29,14 +44,32 @@ export function SiteHeader() {
     examMenuCloseTimer.current = null;
     setExamMenuOpen(false);
   };
+  const openFreeContentMenu = () => {
+    if (examMenuCloseTimer.current) clearTimeout(examMenuCloseTimer.current);
+    examMenuCloseTimer.current = null;
+    setExamMenuOpen(false);
+    if (freeContentCloseTimer.current) clearTimeout(freeContentCloseTimer.current);
+    freeContentCloseTimer.current = null;
+    setFreeContentMenuOpen(true);
+  };
+  const closeFreeContentMenu = () => {
+    if (freeContentCloseTimer.current) clearTimeout(freeContentCloseTimer.current);
+    freeContentCloseTimer.current = null;
+    setFreeContentMenuOpen(false);
+  };
   const scheduleExamMenuClose = () => {
     if (examMenuCloseTimer.current) clearTimeout(examMenuCloseTimer.current);
     examMenuCloseTimer.current = setTimeout(closeExamMenu, 180);
+  };
+  const scheduleFreeContentMenuClose = () => {
+    if (freeContentCloseTimer.current) clearTimeout(freeContentCloseTimer.current);
+    freeContentCloseTimer.current = setTimeout(closeFreeContentMenu, 180);
   };
 
   useEffect(() => {
     return () => {
       if (examMenuCloseTimer.current) clearTimeout(examMenuCloseTimer.current);
+      if (freeContentCloseTimer.current) clearTimeout(freeContentCloseTimer.current);
     };
   }, []);
 
@@ -146,10 +179,46 @@ export function SiteHeader() {
             )}
           </div>
           <Link href="/test-series" onClick={() => setMenuOpen(false)}>{t("testSeries")}</Link>
-          <Link href="/study-material" onClick={() => setMenuOpen(false)}>{t("resources")}</Link>
-          <Link href="/current-affairs" onClick={() => setMenuOpen(false)}>Current Affairs</Link>
-          <Link href="/current-affairs" onClick={() => setMenuOpen(false)}>Blogs</Link>
-          <div className="nav-actions"><button className="header-search" type="button" aria-label="Search"><Search size={19} /></button><LanguageSwitch /><Link className="button button-header-login button-small" href="/login">{t("signIn")}</Link><Link className="button button-gold button-small" href="/register">Sign Up</Link></div>
+          <div
+            className={`free-content-menu${freeContentMenuOpen ? " is-open" : ""}`}
+            onMouseEnter={openFreeContentMenu}
+            onMouseLeave={scheduleFreeContentMenuClose}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") closeFreeContentMenu();
+            }}
+          >
+            <button
+              className="free-content-menu-trigger"
+              type="button"
+              aria-expanded={freeContentMenuOpen}
+              aria-controls="free-content-menu-panel"
+              onClick={() => {
+                if (freeContentMenuOpen) closeFreeContentMenu();
+                else openFreeContentMenu();
+              }}
+            >
+              Free Content <ChevronDown size={15} aria-hidden="true" />
+            </button>
+            {freeContentMenuOpen && (
+              <div className="free-content-menu-panel" id="free-content-menu-panel">
+                {freeContentItems.map(({ href, label, description, icon: Icon }) => (
+                  <Link
+                    className="free-content-menu-item"
+                    href={href}
+                    key={href}
+                    onClick={() => {
+                      closeFreeContentMenu();
+                      setMenuOpen(false);
+                    }}
+                  >
+                    <span className="free-content-menu-icon"><Icon size={20} aria-hidden="true" /></span>
+                    <span className="free-content-menu-copy"><strong>{label}</strong><small>{description}</small></span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="nav-actions"><button className="header-search" type="button" aria-label="Search"><Search size={19} /></button><LanguageSwitch /><ThemeSwitch /><Link className="button button-header-login button-small" href="/login">{t("signIn")}</Link><Link className="button button-gold button-small" href="/register">Sign Up</Link></div>
         </nav>
       </div>
     </header>

@@ -16,6 +16,8 @@ export function ThemeSwitch() {
         : window.matchMedia("(prefers-color-scheme: dark)").matches
           ? "dark"
           : "light";
+    // Restore the persisted theme after hydration to keep server and client markup aligned.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setTheme(nextTheme);
   }, []);
 

@@ -2,6 +2,7 @@ CREATE TABLE IF NOT EXISTS users (
   id CHAR(36) PRIMARY KEY,
   phone_e164 VARCHAR(16) NOT NULL UNIQUE,
   email VARCHAR(254) NULL UNIQUE,
+  password_hash VARCHAR(255) NULL,
   display_name VARCHAR(120) NULL,
   locale VARCHAR(5) NOT NULL DEFAULT 'en',
   status ENUM('active','suspended','deleted') NOT NULL DEFAULT 'active',
@@ -22,6 +23,15 @@ CREATE TABLE IF NOT EXISTS otp_challenges (
   INDEX idx_otp_phone_created (phone_e164, created_at),
   INDEX idx_otp_ip_created (client_ip_hash, created_at),
   INDEX idx_otp_expiry (expires_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS admin_login_attempts (
+  id CHAR(36) PRIMARY KEY,
+  email_hash CHAR(64) NOT NULL,
+  ip_hash CHAR(64) NULL,
+  created_at DATETIME(3) NOT NULL,
+  INDEX idx_admin_login_email_created (email_hash, created_at),
+  INDEX idx_admin_login_ip_created (ip_hash, created_at)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS auth_sessions (

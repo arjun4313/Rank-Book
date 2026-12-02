@@ -24,8 +24,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const path = usePathname();
   const router = useRouter();
+  const isAdminLogin = path === "/admin/login";
 
   useEffect(() => {
+    if (isAdminLogin) return;
     let active = true;
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 15000);
@@ -61,11 +63,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       controller.abort();
       window.clearTimeout(timeout);
     };
-  }, [accessCheckAttempt]);
+  }, [accessCheckAttempt, isAdminLogin]);
 
-  async function logout() { await fetch("/api/v1/auth/logout", { method: "POST" }); router.replace("/login"); }
+  async function logout() { await fetch("/api/v1/auth/logout", { method: "POST" }); router.replace("/admin/login"); }
+  if (isAdminLogin) return children;
   if (status === "loading") return <div className="container content-page"><div className="loading-panel">Checking administrator access…</div></div>;
-  if (status === "denied") return <div className="container content-page"><div className="empty-state"><h1>Administrator access required</h1><p>Sign in with an authorized RANKBOOK staff account. If you have not been granted the admin role yet, run the grant-admin command after signing in once.</p><Link className="button button-primary" href="/login">Sign in</Link></div></div>;
+  if (status === "denied") return <div className="container content-page"><div className="empty-state"><h1>Administrator access required</h1><p>Sign in with an authorized RANKBOOK staff account.</p><Link className="button button-primary" href="/admin/login">Admin sign in</Link></div></div>;
   if (status === "error") return <div className="container content-page"><div className="empty-state"><h1>Admin workspace unavailable</h1><p role="alert">{accessError}</p><button className="button button-secondary" onClick={() => { setStatus("loading"); setAccessCheckAttempt((value) => value + 1); }}>Try again</button></div></div>;
 
   return <div className="admin-shell">
