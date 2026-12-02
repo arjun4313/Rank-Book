@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BookOpen, CalendarDays, FileText, Search } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, Download, Eye, FileText, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
 import { exams } from "@/lib/content";
@@ -19,7 +19,50 @@ export function MaterialLibrary({ mode = "materials" }: { mode?: "materials" | "
   const isPyq = mode === "pyq";
   const [query, setQuery] = useState("");
   const filtered = useMemo(() => exams.filter((exam) => `${exam.name} ${exam.category} ${exam.subjects.join(" ")}`.toLowerCase().includes(query.toLowerCase())), [query]);
-  return <div className="container content-page"><div className="page-intro"><div className="breadcrumbs"><Link href="/">Home</Link><span>/</span><span>{isPyq ? "Previous year questions" : "Study materials"}</span></div><span className="section-kicker">{isPyq ? "PRACTICE FROM PAST PAPERS" : "LEARN AT YOUR PACE"}</span><h1>{isPyq ? "Previous year questions" : "Study material library"}</h1><p>{isPyq ? "Find previous-year practice organized by examination. Source and availability details should be checked for each item." : "Browse study resources by examination and subject. Protected resources require authorized access."}</p></div><label className="catalog-search material-search"><Search size={18} /><span className="sr-only">Search by exam or subject</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by exam or subject" /></label><div className="material-grid">{filtered.map((exam) => exam.subjects.slice(0, 3).map((subject, index) => <article className="material-card" key={`${exam.slug}-${subject}`}><span className="material-icon">{isPyq ? <FileText size={20} /> : <BookOpen size={20} />}</span><span className="catalog-card-kicker">{exam.name}</span><h2>{subject} {isPyq ? "practice" : "study guide"}</h2><p>{isPyq ? `${2025 - index} paper · source details available on item page` : `Study notes and revision resources for ${subject}.`}</p><button className="card-link" type="button" onClick={() => window.alert(isPyq ? "This sample library entry is not an official paper." : "Resource access will be available when published.")}>{isPyq ? "View details" : "View resource"} <ArrowRight size={16} /></button></article>))}</div>{filtered.length === 0 && <div className="empty-state"><p>{t("noResults")}</p></div>}</div>;
+  if (isPyq) return <PreviousYearLibrary />;
+  return <div className="container content-page"><div className="page-intro"><div className="breadcrumbs"><Link href="/">Home</Link><span>/</span><span>Study materials</span></div><span className="section-kicker">LEARN AT YOUR PACE</span><h1>Study material library</h1><p>Browse study resources by examination and subject. Protected resources require authorized access.</p></div><label className="catalog-search material-search"><Search size={18} /><span className="sr-only">Search by exam or subject</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by exam or subject" /></label><div className="material-grid">{filtered.map((exam) => exam.subjects.slice(0, 3).map((subject, index) => <article className="material-card" key={`${exam.slug}-${subject}`}><span className="material-icon"><BookOpen size={20} /></span><span className="catalog-card-kicker">{exam.name}</span><h2>{subject} study guide</h2><p>Study notes and revision resources for {subject}.</p><button className="card-link" type="button" onClick={() => window.alert("Resource access will be available when published.")}>View resource <ArrowRight size={16} /></button></article>))}</div>{filtered.length === 0 && <div className="empty-state"><p>{t("noResults")}</p></div>}</div>;
+}
+
+function PreviousYearLibrary() {
+  const categories = [
+    { name: "SSC", icon: "/exam-icons/ssc.png" },
+    { name: "Railways", icon: "/exam-icons/railways.png" },
+    { name: "Delhi Police", icon: "/exam-icons/dp.png" },
+    { name: "IB", icon: "/exam-icons/ib.png" },
+    { name: "RPF", icon: "/exam-icons/rpf.png" },
+    { name: "ICAR", icon: "/exam-icons/upsssc.webp" },
+    { name: "Others", icon: "/exam-icons/banking.png" },
+  ];
+  const sscPapers = [
+    "SSC CGL Tier-1 2025",
+    "SSC CGL Tier-2 2025",
+    "SSC CHSL Tier-1 2025",
+    "SSC CHSL Tier-2 2025",
+    "SSC CPO Previous Year",
+    "SSC GD Constable 2025",
+    "SSC MTS Previous Year",
+    "SSC Stenographer 2025",
+  ];
+  const [category, setCategory] = useState("SSC");
+  const [paper, setPaper] = useState("SSC CGL Tier-1");
+  const [year, setYear] = useState("All");
+  const papers = [
+    { title: "SSC CGL Tier-I 2025 Compilation_English", pages: 760, size: "116.8 MB", year: "2025" },
+    { title: "SSC CGL Tier-II 2025 Compilation_Hindi", pages: 758, size: "117.3 MB", year: "2025" },
+    { title: "SSC CGL Tier-I 2024 Compilation_English", pages: 422, size: "18.9 MB", year: "2024" },
+    { title: "CGL 2024 ENGLISH (Hard to Easy)", pages: 427, size: "113.8 MB", year: "2024" },
+    { title: "SSC CGL Tier-I 2024 Compilation_Hindi", pages: 461, size: "22.5 MB", year: "2024" },
+    { title: "CGL 2024 HINDI (Hard to Easy)", pages: 494, size: "117.0 MB", year: "2024" },
+    { title: "SSC CGL Tier-I 2023 Compilation_English", pages: 479, size: "24.2 MB", year: "2023" },
+    { title: "CGL 2023 ENGLISH (Hard to Easy)", pages: 501, size: "119.5 MB", year: "2023" },
+  ];
+  const visible = year === "All" ? papers : papers.filter((item) => item.year === year);
+
+  return <main className="pyq-page"><div className="pyq-layout">
+    <aside className="pyq-category-column"><h2>Exam Categories</h2><div className="pyq-category-list">{categories.map((item) => <button type="button" key={item.name} className={`pyq-category-item ${category === item.name ? "active" : ""}`} onClick={() => setCategory(item.name)}><img src={item.icon} alt="" /><span>{item.name}</span></button>)}</div></aside>
+    <aside className="pyq-paper-column"><div className="pyq-paper-list">{sscPapers.map((item) => <button type="button" key={item} className={`pyq-paper-item ${paper === item.replace(" 2025", "") ? "active" : ""}`} onClick={() => setPaper(item.replace(" 2025", ""))}><span className="pyq-paper-icon"><FileText size={18} /></span><span><strong>{item} Previous Year PDF</strong><small>{item.includes("2025") ? "18 PDFs" : "6 PDFs"}</small></span></button>)}</div></aside>
+    <section className="pyq-content-column"><div className="pyq-content-header"><h1>{paper} Previous Year PDF</h1></div><div className="pyq-year-tabs">{["All", "2025", "2024", "2023", "2022", "2021"].map((item) => <button type="button" key={item} className={year === item ? "active" : ""} onClick={() => setYear(item)}>{item} {item === "All" ? "(18)" : item === "2025" ? "(2)" : "(4)"}</button>)}</div><div className="pyq-pdf-list">{visible.map((item) => <article className="pyq-pdf-card" key={item.title}><span className="pyq-pdf-badge"><FileText size={24} /><b>PDF</b></span><div className="pyq-pdf-info"><h2>{item.title}</h2><div><span><FileText size={13} /> {item.pages} Pages</span><span><Download size={13} /> {item.size}</span></div></div><div className="pyq-pdf-actions"><button type="button" className="pyq-view-button" onClick={() => window.alert(`Opening: ${item.title}`)}><Eye size={15} /> View</button><button type="button" className="pyq-download-button" onClick={() => window.alert(`Download started: ${item.title}.pdf`)}><Download size={15} /> Download</button></div></article>)}</div></section>
+  </div></main>;
 }
 
 export function ArticlePage({ slug }: { slug: string }) {

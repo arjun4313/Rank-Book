@@ -8,17 +8,17 @@ import { useLocale } from "@/components/locale-provider";
 import { exams, series } from "@/lib/content";
 
 const popularExams = [
-  { name: "SSC", category: "SSC & Railways", icon: BadgeCheck, style: "saffron" },
-  { name: "Railways", category: "SSC & Railways", icon: TrainFront, style: "red" },
-  { name: "IB", category: "Banking", icon: Landmark, style: "slate" },
-  { name: "UP Exams", category: "State & Police", icon: Building2, style: "gold" },
-  { name: "RPF", category: "SSC & Railways", icon: ShieldCheck, style: "orange" },
-  { name: "DP", category: "State & Police", icon: Shield, style: "blue" },
-  { name: "MP Police", category: "State & Police", icon: ShieldCheck, style: "steel" },
-  { name: "Defence", category: "Defence", icon: Swords, style: "yellow" },
-  { name: "Bihar Police", category: "State & Police", icon: Shield, style: "navy" },
-  { name: "Rajasthan Police", category: "State & Police", icon: BadgeIndianRupee, style: "tricolor" },
-  { name: "Banking", category: "Banking", icon: Landmark, style: "cyan" },
+  { name: "SSC", category: "SSC & Railways", imageSrc: "/exam-icons/ssc.webp" },
+  { name: "Railways", category: "SSC & Railways", imageSrc: "/exam-icons/railways.webp" },
+  { name: "IB", category: "Banking", imageSrc: "/exam-icons/ib.webp" },
+  { name: "UP Exams", category: "State & Police", imageSrc: "/exam-icons/upsssc.webp" },
+  { name: "RPF", category: "SSC & Railways", imageSrc: "/exam-icons/rpf.webp" },
+  { name: "DP", category: "State & Police", imageSrc: "/exam-icons/delhi_police.webp" },
+  { name: "MP Police", category: "State & Police", imageSrc: "/exam-icons/mp-police.png" },
+  { name: "Defence", category: "Defence", imageSrc: "/exam-icons/defence.webp" },
+  { name: "Bihar Police", category: "State & Police", imageSrc: "/exam-icons/bihar-police.png" },
+  { name: "Rajasthan Police", category: "State & Police", imageSrc: "/exam-icons/rajasthan-police.png" },
+  { name: "Banking", category: "Banking", imageSrc: "/exam-icons/sbi.webp" },
 ];
 
 type FinderCategory = { id: string; name: string; exams: Array<{ id: string; slug: string; name: string }> };
@@ -254,9 +254,11 @@ export default function HomePage() {
             <Link className="text-link" href="/exams">{locale === "hi" ? "सभी देखें" : "View all"} <ArrowRight size={16} /></Link>
           </div>
           <div className="category-grid">
-            {popularExams.map(({ name, category, icon: ExamIcon, style }) => (
+            {popularExams.map(({ name, category, imageSrc }) => (
               <Link className="category-card" href={`/exams?category=${encodeURIComponent(category)}`} key={name}>
-                <span className={`category-emblem ${style}`} aria-hidden="true"><ExamIcon size={34} strokeWidth={1.8} /></span>
+                <span className="category-emblem" aria-hidden="true">
+                  <Image src={imageSrc} alt="" width={52} height={52} />
+                </span>
                 <span className="category-title">{name}</span>
               </Link>
             ))}
@@ -366,10 +368,42 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section free-section">
+      <section className="section quiz-types-section">
         <div className="container">
-          <div className="section-heading"><div><span className="section-kicker">{locale === "hi" ? "पहले आज़माएँ" : "A GOOD PLACE TO BEGIN"}</span><h2>{t("startFree")}</h2><p>{locale === "hi" ? "निःशुल्क अभ्यास टेस्ट से शुरुआत करें।" : "Try a free practice test and get to know the learning experience."}</p></div><Link className="button button-secondary" href="/free-tests">{t("browseAll")} <ArrowRight size={16} /></Link></div>
-          <div className="series-grid">{series.filter((item) => item.free).map((item) => <article className="series-card" key={item.slug}><div className="series-topline"><span className="pill pill-free">{t("freeLabel")}</span><span className="series-exam">{item.exam}</span></div><h3>{item.title}</h3><p>{item.description}</p><div className="series-meta"><span><BookOpen size={16} /> {item.tests} {t("tests")}</span><span>{item.language}</span></div><Link href={`/test-series/${item.slug}`} className="card-link">{t("viewDetails")} <ArrowRight size={16} /></Link></article>)}</div>
+          <div className="section-heading centered quiz-types-heading">
+            <span className="section-kicker">{locale === "hi" ? "परीक्षा अभ्यास" : "PRACTICE & COMPETE"}</span>
+            <h2>{locale === "hi" ? "क्विज़ शुरू करें" : "Start Your Quiz"}</h2>
+            <p>{locale === "hi" ? "मुफ़्त, दैनिक या लाइव क्विज़ चुनकर अपनी तैयारी मजबूत करें।" : "Choose a free, daily or live quiz to strengthen your preparation."}</p>
+          </div>
+          <div className="quiz-types-grid">
+            <Link className="quiz-type-card quiz-type-free" href="/free-tests">
+              <span className="quiz-type-icon"><Zap size={26} /></span>
+              <div>
+                <span className="quiz-type-kicker">Practice anytime</span>
+                <h2>Free Quiz</h2>
+                <p>Attempt free quizzes and strengthen your weak topics.</p>
+              </div>
+              <span className="quiz-type-action">Start Now <ArrowRight size={16} /></span>
+            </Link>
+            <Link className="quiz-type-card quiz-type-daily" href="/current-affairs">
+              <span className="quiz-type-icon"><Newspaper size={26} /></span>
+              <div>
+                <span className="quiz-type-kicker">Updated every day</span>
+                <h2>Daily Quiz</h2>
+                <p>Read today's current affairs and test your knowledge.</p>
+              </div>
+              <span className="quiz-type-action">Attempt <ArrowRight size={16} /></span>
+            </Link>
+            <Link className="quiz-type-card quiz-type-live" href="/test-series">
+              <span className="quiz-type-icon"><Video size={26} /><span className="quiz-live-dot" /></span>
+              <div>
+                <span className="quiz-type-kicker">Compete in real time</span>
+                <h2>Live Quiz</h2>
+                <p>Join live quizzes and compete with students across India.</p>
+              </div>
+              <span className="quiz-type-action">View Live <ArrowRight size={16} /></span>
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -455,6 +489,116 @@ export default function HomePage() {
                 <li><CheckCircle2 size={16} /> Best value for students</li>
               </ul>
               <Link className="pricing-button" href="/pricing">Choose 6 Months <ArrowRight size={16} /></Link>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="section rank-insights-section">
+        <div className="container">
+          <div className="section-heading centered rank-insights-heading">
+            <span className="section-kicker">{locale === "hi" ? "लाइव परफॉरमेंस" : "SMART PERFORMANCE INSIGHTS"}</span>
+            <h2>{locale === "hi" ? "अपनी रैंक की पहले से झलक देखें" : "Track Your Rank in Real Time"}</h2>
+            <p>{locale === "hi" ? "लाइव टेस्ट अपडेट और उन्नत रैंक अनुमान के साथ अपनी तैयारी दिशा में रखें।" : "Live Test-Ranking Updates and Predictive Rank insights for smarter preparation decisions."}</p>
+          </div>
+          <div className="rank-insights-grid">
+            <article className="rank-insight-card rank-live-card">
+              <div className="rank-insight-topline">
+                <div><span className="rank-live-badge"><span /> Live</span><h3>Live Test-Ranking Updates</h3></div>
+                <Trophy size={22} />
+              </div>
+              <div className="rank-live-metrics">
+                <div><small>Current Rank</small><strong>#1,248</strong></div>
+                <div><small>Top Percentile</small><strong>94.8%</strong></div>
+              </div>
+              <div className="rank-line-chart" aria-label="Live rank trend chart">
+                <div className="rank-chart-grid"><span /><span /><span /><span /></div>
+                <svg viewBox="0 0 520 150" role="img" aria-label="Rank improving over time">
+                  <defs>
+                    <linearGradient id="rankArea" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0%" stopColor="#4f46e5" stopOpacity=".28" />
+                      <stop offset="100%" stopColor="#4f46e5" stopOpacity=".02" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 118 C55 108 75 122 118 94 C158 68 188 92 228 73 C268 54 304 70 342 43 C382 16 420 42 520 18 L520 150 L0 150 Z" fill="url(#rankArea)" />
+                  <path d="M0 118 C55 108 75 122 118 94 C158 68 188 92 228 73 C268 54 304 70 342 43 C382 16 420 42 520 18" fill="none" stroke="#4f46e5" strokeWidth="5" strokeLinecap="round" />
+                  <circle cx="520" cy="18" r="7" fill="#fff" stroke="#4f46e5" strokeWidth="4" />
+                </svg>
+                <div className="rank-chart-labels"><span>Test 1</span><span>Test 2</span><span>Test 3</span><span>Test 4</span><span>Test 5</span></div>
+              </div>
+            </article>
+
+            <article className="rank-insight-card rank-prediction-card">
+              <div className="rank-insight-topline">
+                <div><span className="rank-ai-badge"><Zap size={12} /> AI Powered</span><h3>Predictive Rank Algorithm</h3></div>
+                <Target size={22} />
+              </div>
+              <div className="predictive-rank-content">
+                <div className="rank-gauge" aria-label="Predicted rank 842">
+                  <div className="rank-gauge-track" />
+                  <div className="rank-gauge-value"><small>Predicted Rank</small><strong>#842</strong><span>↑ 406 ranks</span></div>
+                </div>
+                <div className="rank-confidence">
+                  <div><span>Prediction Confidence</span><strong>92%</strong></div>
+                  <div className="confidence-bar"><span /></div>
+                </div>
+              </div>
+              <div className="rank-factors">
+                <div><span className="rank-factor-icon speed"><Zap size={15} /></span><div><strong>Accuracy</strong><small>Excellent</small></div><b>88%</b></div>
+                <div><span className="rank-factor-icon pace"><Clock3 size={15} /></span><div><strong>Time Efficiency</strong><small>Improving</small></div><b>76%</b></div>
+                <div><span className="rank-factor-icon score"><BarChart3 size={15} /></span><div><strong>Attempt Trend</strong><small>On target</small></div><b>84%</b></div>
+              </div>
+            </article>
+
+            <article className="rank-insight-card rank-comparison-card">
+              <div className="rank-insight-topline">
+                <div><span className="rank-ai-badge"><BarChart3 size={12} /> Performance</span><h3>Predictive Rank Algorithm</h3></div>
+              </div>
+              <div className="subject-score-heading"><span>Subject-wise Scores</span><strong>Overall 84%</strong></div>
+              <div className="subject-bars">
+                {[
+                  { name: "Reasoning", value: 92, tone: "purple" },
+                  { name: "Quantitative", value: 84, tone: "blue" },
+                  { name: "English", value: 78, tone: "green" },
+                  { name: "General Awareness", value: 71, tone: "orange" },
+                ].map((subject) => (
+                  <div className="subject-bar-row" key={subject.name}>
+                    <div><span>{subject.name}</span><strong>{subject.value}%</strong></div>
+                    <div className="subject-bar-track"><span className={`subject-bar-fill ${subject.tone}`} style={{ width: `${subject.value}%` }} /></div>
+                  </div>
+                ))}
+              </div>
+              <Link className="rank-analysis-link" href="/app/results">View full analysis <ArrowRight size={15} /></Link>
+            </article>
+
+            <article className="rank-insight-card rank-streak-card">
+              <div className="rank-insight-topline">
+                <div><span className="rank-ai-badge"><Zap size={12} /> Consistency</span><h3>Study Streak</h3></div>
+                <CalendarDays size={20} />
+              </div>
+              <div className="study-streak-value"><strong>12</strong><span>days in a row</span></div>
+              <div className="study-streak-days" aria-label="Five day study streak">{["M", "T", "W", "T", "F"].map((day, index) => <span className={index < 4 ? "done" : ""} key={`${day}-${index}`}>{day}</span>)}</div>
+            </article>
+
+            <article className="rank-insight-card rank-percentile-card">
+              <div className="rank-insight-topline">
+                <div><span className="rank-ai-badge"><Trophy size={12} /> All India</span><h3>Percentile Analysis</h3></div>
+              </div>
+              <div className="percentile-ring" aria-label="94.8 percentile">
+                <div><strong>94.8</strong><span>Percentile</span></div>
+              </div>
+              <div className="percentile-summary"><span>Top <strong>5.2%</strong></span><span><strong>2,864</strong> students ahead</span></div>
+            </article>
+
+            <article className="rank-insight-card rank-recommendation-card">
+              <div className="rank-insight-topline">
+                <div><span className="rank-ai-badge"><Target size={12} /> Focus Area</span><h3>Smart Recommendations</h3></div>
+              </div>
+              <div className="recommendation-list">
+                <div><span>1</span><div><strong>General Awareness</strong><small>Revise 12 weak topics</small></div><ChevronRight size={16} /></div>
+                <div><span>2</span><div><strong>Timed Practice</strong><small>Improve 18 seconds per question</small></div><ChevronRight size={16} /></div>
+                <div><span>3</span><div><strong>Previous Year</strong><small>Complete 2 remaining mocks</small></div><ChevronRight size={16} /></div>
+              </div>
             </article>
           </div>
         </div>

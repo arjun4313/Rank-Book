@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BookOpen, Clock3, FileText, Search, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, BrainCircuit, BookOpen, ChevronLeft, ChevronRight, Clock3, FileText, Grid2X2, Search, Share2, SlidersHorizontal } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
 import { currentAffairs, series } from "@/lib/content";
@@ -149,5 +149,69 @@ export function SeriesDetail({ slug }: { slug: string }) {
 }
 
 export function CurrentAffairsList() {
-  return <div className="container content-page"><PageIntro eyebrow="STAY INFORMED" title="Current affairs" copy="Short, structured reading to support your regular revision." breadcrumb="Current affairs" /><div className="article-list">{currentAffairs.map((item) => <article className="article-row" key={item.slug}><div className="article-date">{item.date}</div><div><span className="catalog-card-kicker">{item.category}</span><h2>{item.title}</h2><p>{item.summary}</p><Link className="card-link" href={`/current-affairs/${item.slug}`}>Read article <ArrowRight size={16} /></Link></div></article>)}</div></div>;
+  const [selectedMonth, setSelectedMonth] = useState("December");
+  const [selectedYear, setSelectedYear] = useState("2026");
+  const [selectedDay, setSelectedDay] = useState(2);
+  const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const weekDays = [
+    { day: "Sun", date: 22 }, { day: "Mon", date: 23 }, { day: "Tue", date: 24 },
+    { day: "Wed", date: 25 }, { day: "Thu", date: 26 }, { day: "Fri", date: 27 },
+    { day: "Sat", date: 28 }, { day: "Sun", date: 29 }, { day: "Mon", date: 30 },
+    { day: "Tue", date: 1 }, { day: "Wed", date: 2 },
+  ];
+  const cards = currentAffairs.length >= 6
+    ? currentAffairs
+    : [
+        ...currentAffairs,
+        { slug: "space-cooperation", title: "India strengthens international space cooperation", date: "December 2, 2026", category: "Science", summary: "A quick look at recent space partnerships and their exam relevance." },
+        { slug: "economic-growth", title: "India's latest economic growth update", date: "December 2, 2026", category: "Economy", summary: "Key indicators and policy developments to revise." },
+      ];
+
+  const changeMonth = (direction: number) => {
+    const index = monthNames.indexOf(selectedMonth);
+    let nextIndex = index + direction;
+    let nextYear = Number(selectedYear);
+    if (nextIndex < 0) { nextIndex = 11; nextYear -= 1; }
+    if (nextIndex > 11) { nextIndex = 0; nextYear += 1; }
+    setSelectedMonth(monthNames[nextIndex]);
+    setSelectedYear(String(nextYear));
+  };
+
+  return <main className="current-affairs-page">
+    <section className="ca-header">
+      <h1>Daily Current Affairs</h1>
+      <p>Read daily current affairs with linked quizzes to stay exam-ready for SSC, Railways and Banking preparation.</p>
+    </section>
+    <div className="ca-calendar">
+      <h2>{selectedMonth} {selectedYear}</h2>
+      <div className="ca-calendar-toolbar">
+        <button type="button" className="ca-calendar-arrow" onClick={() => changeMonth(-1)}><ChevronLeft size={14} /><span>Previous</span></button>
+        <div className="ca-date-strip" aria-label="Select a date">
+          {weekDays.map((item) => <button type="button" key={`${item.day}-${item.date}`} className={selectedDay === item.date ? "active" : ""} onClick={() => setSelectedDay(item.date)}><span>{item.day}</span><strong>{item.date}</strong></button>)}
+        </div>
+        <button type="button" className="ca-calendar-arrow next" onClick={() => changeMonth(1)}><span>Next</span><ChevronRight size={14} /></button>
+        <button type="button" className="ca-go-button" aria-label="Go to selected date"><Grid2X2 size={19} /><span>GO TO</span></button>
+      </div>
+      <div className="ca-filter-row">
+        <select value={selectedMonth} onChange={(event) => setSelectedMonth(event.target.value)} aria-label="Month">{monthNames.map((month) => <option key={month}>{month}</option>)}</select>
+        <select value={selectedYear} onChange={(event) => setSelectedYear(event.target.value)} aria-label="Year">{["2024", "2025", "2026"].map((year) => <option key={year}>{year}</option>)}</select>
+      </div>
+    </div>
+    <section className="ca-quiz-banner">
+      <div className="ca-quiz-title"><span><BrainCircuit size={23} /></span><div><strong>Today's Current Affairs Quiz</strong><small>Test what you've read · 10 questions</small></div></div>
+      <button type="button" onClick={() => window.location.href = "/free-tests"}>Start Test <ChevronRight size={16} /></button>
+    </section>
+    <div className="ca-actions-row"><button type="button" aria-label="Share page"><Share2 size={16} /></button><span className="ca-language">हिंदी</span><button type="button" className="ca-language active">English</button></div>
+    <div className="ca-card-grid">
+      {cards.slice(0, 6).map((item, index) => <article className="ca-card" key={item.slug}>
+        <div className={`ca-card-art ca-card-art-${index % 3}`}>
+          {index === 0 && <span className="ca-art-portrait">♞</span>}
+          {index === 1 && <span className="ca-art-building">Lok Sabha</span>}
+          {index === 2 && <span className="ca-art-un">UN DP</span>}
+          {index > 2 && <span className="ca-art-icon"><BookOpen size={42} /></span>}
+        </div>
+        <div className="ca-card-body"><h2>{item.title}</h2><div><time>{item.date}</time><Link href={`/current-affairs/${item.slug}`}>Read More <ArrowRight size={14} /></Link></div></div>
+      </article>)}
+    </div>
+  </main>;
 }
