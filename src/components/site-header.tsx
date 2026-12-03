@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { BookOpen, BookOpenText, BriefcaseBusiness, ChevronDown, ChevronRight, Files, GraduationCap, Menu, Newspaper, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
@@ -9,6 +10,34 @@ import { ThemeSwitch } from "@/components/theme-switch";
 
 type HeaderExam = { id: string; slug: string; name: string };
 type HeaderExamCategory = { id: string; slug: string; name: string; exams: HeaderExam[] };
+
+function getHeaderExamLogo(examName: string, categoryName: string) {
+  const value = `${categoryName} ${examName}`.toLowerCase();
+
+  if (value.includes("upsc") || value.includes("civil services")) return "/exam-icons/upsc.png";
+  if (value.includes("bihar") || value.includes("bpsc")) return "/exam-icons/bihar-police.png";
+  if (value.includes("rpf")) return "/exam-icons/rpf.webp";
+  if (value.includes("railway") || value.includes("rrb") || value.includes("ntpc") || value.includes("group d")) return "/exam-icons/railways.webp";
+  if (value.includes("ssc") || value.includes("cgl") || value.includes("chsl") || value.includes("mts") || value.includes("cpo") || value.includes("stenographer") || value.includes("gd")) return "/exam-icons/ssc.webp";
+  if (value.includes("ibps") || value.includes("sbi") || value.includes("rbi") || value.includes("bank")) return "/exam-icons/sbi.webp";
+  if (value.includes("intelligence bureau") || value.includes("ib ")) return "/exam-icons/ib.webp";
+  if (value.includes("rajasthan")) return "/exam-icons/rajasthan-police.png";
+  if (value.includes("mp police") || value.includes("madhya pradesh")) return "/exam-icons/mp-police.png";
+  if (value.includes("delhi police")) return "/exam-icons/delhi_police.webp";
+  if (value.includes("up police") || value.includes("upsssc") || value.includes("uttar pradesh")) return "/exam-icons/upsssc.webp";
+  if (value.includes("defence") || value.includes("nda") || value.includes("cds") || value.includes("afcat")) return "/exam-icons/defence.webp";
+
+  if (categoryName === "Teaching") return "/exam-icons/teaching.svg";
+  if (categoryName === "Defence") return "/exam-icons/defence.webp";
+  if (categoryName === "Police") return "/exam-icons/police.svg";
+  if (categoryName === "State & Police") return "/exam-icons/police.svg";
+  if (categoryName === "State Government" || categoryName === "State PCS") return "/exam-icons/police.svg";
+  if (categoryName === "Banking") return "/exam-icons/sbi.webp";
+  if (categoryName === "SSC & Railways") return "/exam-icons/ssc.webp";
+  if (categoryName === "Civil Services") return "/exam-icons/upsc.png";
+
+  return null;
+}
 
 const freeContentItems = [
   { href: "/current-affairs", label: "Current Affairs", description: "Daily digest", icon: Newspaper },
@@ -163,7 +192,16 @@ export function SiteHeader() {
                         <div className="exam-menu-exams">
                           {selectedCategory.exams.map((exam) => (
                             <Link href={`/exams/${exam.slug}`} className="exam-menu-exam" key={exam.id} onClick={() => { setExamMenuOpen(false); setMenuOpen(false); }}>
-                              <span className="exam-menu-exam-mark" aria-hidden="true"><GraduationCap size={17} /></span>
+                              <span className="exam-menu-exam-mark" aria-hidden="true">
+                                {(() => {
+                                  const logoSrc = getHeaderExamLogo(exam.name, selectedCategory.name);
+                                  return logoSrc ? (
+                                    <Image src={logoSrc} alt="" width={22} height={22} />
+                                  ) : (
+                                    <GraduationCap size={17} />
+                                  );
+                                })()}
+                              </span>
                               <span>{exam.name}</span>
                               <ChevronRight size={16} aria-hidden="true" />
                             </Link>

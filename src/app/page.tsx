@@ -21,17 +21,36 @@ const popularExams = [
   { name: "Banking", category: "Banking", imageSrc: "/exam-icons/sbi.webp" },
 ];
 
+function getExamLogo(exam: { slug: string; name: string }) {
+  const value = `${exam.slug} ${exam.name}`.toLowerCase();
+
+  if (value.includes("upsc") || value.includes("civil services")) return "/exam-icons/upsc.png";
+  if (value.includes("rpf")) return "/exam-icons/rpf.webp";
+  if (value.includes("railway") || value.includes("rrb") || value.includes("ntpc") || value.includes("group d")) return "/exam-icons/railways.webp";
+  if (value.includes("ssc") || value.includes("cgl") || value.includes("chsl") || value.includes("mts") || value.includes("cpo")) return "/exam-icons/ssc.webp";
+  if (value.includes("sbi") || value.includes("ibps") || value.includes("rbi") || value.includes("bank")) return "/exam-icons/sbi.webp";
+  if (value.includes("ib ") || value.includes("intelligence bureau")) return "/exam-icons/ib.webp";
+  if (value.includes("bihar") || value.includes("bpsc")) return "/exam-icons/bihar-police.png";
+  if (value.includes("rajasthan")) return "/exam-icons/rajasthan-police.png";
+  if (value.includes("mp police") || value.includes("madhya pradesh")) return "/exam-icons/mp-police.png";
+  if (value.includes("delhi police") || value.includes(" dp")) return "/exam-icons/delhi_police.webp";
+  if (value.includes("up police") || value.includes("upsssc") || value.includes("uttar pradesh")) return "/exam-icons/upsssc.webp";
+  if (value.includes("defence") || value.includes("nda") || value.includes("cds") || value.includes("afcat")) return "/exam-icons/defence.webp";
+
+  return null;
+}
+
 type FinderCategory = { id: string; name: string; exams: Array<{ id: string; slug: string; name: string }> };
 type MentorDirectoryEntry = import("@/lib/mentor-directory").PublicMentor & { isDemo?: boolean };
 const demoMentors: MentorDirectoryEntry[] = [
-  { id: "demo-quantitative-aptitude", name: "Demo Mentor 1", photoUrl: null, qualification: "Sample profile for preview — replace with published mentor details.", subject: "Quantitative Aptitude", category: "Sample", experience: "Demo profile", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
-  { id: "demo-reasoning", name: "Demo Mentor 2", photoUrl: null, qualification: "Sample profile for preview — replace with published mentor details.", subject: "Reasoning", category: "Sample", experience: "Demo profile", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
-  { id: "demo-english", name: "Demo Mentor 3", photoUrl: null, qualification: "Sample profile for preview — replace with published mentor details.", subject: "English", category: "Sample", experience: "Demo profile", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
-  { id: "demo-general-knowledge", name: "Demo Mentor 4", photoUrl: null, qualification: "Sample profile for preview — replace with published mentor details.", subject: "General Knowledge", category: "Sample", experience: "Demo profile", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
-  { id: "demo-general-studies", name: "Demo Mentor 5", photoUrl: null, qualification: "Sample profile for preview — replace with published mentor details.", subject: "General Studies", category: "Sample", experience: "Demo profile", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
-  { id: "demo-science", name: "Demo Mentor 6", photoUrl: null, qualification: "Sample profile for preview — replace with published mentor details.", subject: "Science", category: "Sample", experience: "Demo profile", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
-  { id: "demo-history", name: "Demo Mentor 7", photoUrl: null, qualification: "Sample profile for preview — replace with published mentor details.", subject: "History", category: "Sample", experience: "Demo profile", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
-  { id: "demo-computer-awareness", name: "Demo Mentor 8", photoUrl: null, qualification: "Sample profile for preview — replace with published mentor details.", subject: "Computer Awareness", category: "Sample", experience: "Demo profile", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
+  { id: "demo-quantitative-aptitude", name: "Aarav Sharma", photoUrl: "/mentor-photos/mentor-1.jpg", qualification: "Quantitative Aptitude specialist", subject: "Quantitative Aptitude", category: "Sample", experience: "6 years", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
+  { id: "demo-reasoning", name: "Ananya Verma", photoUrl: "/mentor-photos/mentor-2.jpg", qualification: "Reasoning and aptitude expert", subject: "Reasoning", category: "Sample", experience: "5 years", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
+  { id: "demo-english", name: "Rohan Kapoor", photoUrl: "/mentor-photos/mentor-3.jpg", qualification: "English language mentor", subject: "English", category: "Sample", experience: "7 years", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
+  { id: "demo-general-knowledge", name: "Neha Singh", photoUrl: "/mentor-photos/mentor-4.jpg", qualification: "Current affairs and GK specialist", subject: "General Knowledge", category: "Sample", experience: "5 years", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
+  { id: "demo-general-studies", name: "Vikram Patel", photoUrl: "/mentor-photos/mentor-5.jpg", qualification: "Civil services subject mentor", subject: "General Studies", category: "Sample", experience: "8 years", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
+  { id: "demo-science", name: "Priya Nair", photoUrl: "/mentor-photos/mentor-6.jpg", qualification: "Science and exam strategy expert", subject: "Science", category: "Sample", experience: "6 years", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
+  { id: "demo-history", name: "Aditya Mishra", photoUrl: "/mentor-photos/mentor-7.jpg", qualification: "History and polity mentor", subject: "History", category: "Sample", experience: "7 years", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
+  { id: "demo-computer-awareness", name: "Kavya Rao", photoUrl: "/mentor-photos/mentor-8.jpg", qualification: "Computer awareness instructor", subject: "Computer Awareness", category: "Sample", experience: "4 years", availability: "Sample schedule (not bookable)", seoTitle: null, seoDescription: null, weeklyAvailability: [], isDemo: true },
 ];
 
 export default function HomePage() {
@@ -221,10 +240,15 @@ export default function HomePage() {
           <div className="exam-choice-grid">
             {visibleExamChoices.map((exam) => {
               const href = `/exams/${exam.slug}`;
+              const logoSrc = getExamLogo(exam);
               return (
                 <Link className="exam-choice-card" href={href} key={exam.name}>
-                  <span className="exam-choice-badge blue" aria-hidden="true">
-                    <span>{exam.name.split(" ").map((word) => word[0]).join("").slice(0, 3)}</span>
+                  <span className="exam-choice-badge" aria-hidden="true">
+                    {logoSrc ? (
+                      <Image src={logoSrc} alt="" width={52} height={52} />
+                    ) : (
+                      <span>{exam.name.split(" ").map((word) => word[0]).join("").slice(0, 3)}</span>
+                    )}
                   </span>
                   <strong>{exam.name}</strong>
                 </Link>
@@ -262,6 +286,12 @@ export default function HomePage() {
                 <span className="category-title">{name}</span>
               </Link>
             ))}
+            <Link className="category-card category-view-all" href="/exams">
+              <span className="category-emblem" aria-hidden="true">
+                <ArrowRight size={28} />
+              </span>
+              <span className="category-title">{locale === "hi" ? "सभी देखें" : "View All"}</span>
+            </Link>
           </div>
         </div>
       </section>
@@ -277,7 +307,20 @@ export default function HomePage() {
               <article className="trending-card" key={item.slug}>
                 <div className="trending-card-top">
                   <span className={`trending-emblem trending-emblem-${index % 4}`} aria-hidden="true">
-                    {item.exam.includes("SSC") ? "SSC" : item.exam.includes("Rail") ? "RRB" : item.exam.includes("Bihar") || item.exam.includes("BPSC") ? "BPSC" : item.exam.includes("UPSC") ? "UPSC" : "TEST"}
+                    {(() => {
+                      const logoSrc = getExamLogo({ slug: item.slug, name: item.exam });
+                      return logoSrc ? (
+                        <Image src={logoSrc} alt="" width={46} height={46} />
+                      ) : (
+                        <span>
+                          {item.exam
+                            .split(" ")
+                            .map((word) => word[0])
+                            .join("")
+                            .slice(0, 3)}
+                        </span>
+                      );
+                    })()}
                   </span>
                   <span className="trending-category">{item.exam}</span>
                 </div>
@@ -424,9 +467,9 @@ export default function HomePage() {
       <section className="section pricing-section">
         <div className="container">
           <div className="pricing-inclusions">
+            <h2>{locale === "hi" ? "पूरी तैयारी के लिए सभी ज़रूरी सुविधाएं" : "Everything you need to prepare"}</h2>
             <div className="pricing-inclusions-heading">
               <span className="section-kicker">{locale === "hi" ? "हर प्लान में शामिल" : "INCLUDED WITH YOUR PLAN"}</span>
-              <h2>{locale === "hi" ? "पूरी तैयारी के लिए सभी ज़रूरी सुविधाएं" : "Everything you need to prepare"}</h2>
             </div>
             <div className="pricing-inclusions-grid">
               {[

@@ -320,6 +320,8 @@ export const series: TestSeries[] = [
   { slug: "ssc-cgl-foundation", title: "SSC CGL (Tier I + Tier II) 2026 Mock Test Series", exam: "SSC CGL", tests: 12, language: "English & Hindi", price: 499, free: false, description: "Structured practice across the core SSC CGL subjects.", trending: true, rating: 4.8, attempts: 62183 },
   { slug: "bpsc-practice-pack", title: "Bihar PSC CET Group C 2026 Mock Test Series", exam: "BPSC", tests: 10, language: "English & Hindi", price: 399, free: false, description: "Focused practice for BPSC with general studies and Bihar topics.", trending: true, rating: 4.2, attempts: 62983 },
   { slug: "banking-speed-builder", title: "SBI PO Pre + Mains Speed Builder", exam: "SBI PO", tests: 8, language: "English", price: 349, free: false, description: "Build speed and accuracy with timed banking practice.", trending: true, rating: 4.5, attempts: 23106 },
+  { slug: "railway-ntpc-mock-series", title: "RRB NTPC 2026 Mock Test Series", exam: "Railway NTPC", tests: 10, language: "English & Hindi", price: 399, free: false, description: "Full-length Railway NTPC practice for mathematics, reasoning and general awareness.", trending: true, rating: 4.6, attempts: 48215 },
+  { slug: "rrb-group-d-mock-series", title: "RRB Group D 2026 Practice Series", exam: "Railways", tests: 8, language: "English & Hindi", price: 299, free: false, description: "Topic-wise and full mock tests for the RRB Group D examination.", trending: true, rating: 4.5, attempts: 39740 },
 ];
 
 export const sampleQuestions = [
