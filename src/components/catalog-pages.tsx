@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BrainCircuit, BookOpen, ChevronLeft, ChevronRight, Clock3, FileText, Grid2X2, Search, Share2, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, BrainCircuit, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Clock3, FileText, Search, Share2, SlidersHorizontal } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
 import { currentAffairs, series } from "@/lib/content";
@@ -148,70 +148,108 @@ export function SeriesDetail({ slug }: { slug: string }) {
   return <div className="container content-page"><PageIntro eyebrow={item.exam} title={item.title} copy={item.description} breadcrumb="Test series" /><div className="detail-layout"><div><section className="content-panel"><h2>What’s included</h2><p>{item.tests} {item.tests === 1 ? "practice test" : "practice tests"} in {item.language}. Review your answers and build a steady study routine.</p><div className="detail-facts"><span><BookOpen size={18} /> {item.tests} tests</span><span><FileText size={18} /> Single-select practice</span><span>{item.language}</span></div></section><section className="content-panel"><h2>Before you begin</h2><p>Read the test instructions carefully. Your test timer and submitted answers are managed by the server.</p></section></div><aside className="purchase-panel"><span className={item.free ? "pill pill-free" : "pill pill-paid"}>{item.free ? "Free access" : "One-time purchase"}</span><div className="purchase-price">{item.free ? "₹0" : `₹${item.price}`}</div><p>{item.free ? "Start a sample test at no cost." : "Access details and validity are shown before checkout."}</p>{item.free ? <Link className="button button-gold button-full" href={`/app/tests/${item.slug}/instructions`}>Start free test <ArrowRight size={17} /></Link> : item.slug === "upsc-practice-pack" ? <CheckoutButton productSlug={item.slug} /> : <p className="checkout-message">Checkout for this series is not yet available.</p>}<small>Independent learning platform. No exam-body affiliation implied.</small></aside></div></div>;
 }
 
+const extraCurrentAffairs = [
+  { slug: "space-cooperation", title: "India strengthens international space cooperation", date: "December 2, 2026", category: "Science", summary: "A quick look at recent space partnerships and their exam relevance." },
+  { slug: "economic-growth", title: "India's latest economic growth update", date: "December 2, 2026", category: "Economy", summary: "Key indicators and policy developments to revise." },
+];
+
+function getAffairsDateKey(value: string) {
+  const date = new Date(value);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
 export function CurrentAffairsList() {
-  const [selectedMonth, setSelectedMonth] = useState("December");
-  const [selectedYear, setSelectedYear] = useState("2026");
-  const [selectedDay, setSelectedDay] = useState(2);
-  const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  const weekDays = [
-    { day: "Sun", date: 22 }, { day: "Mon", date: 23 }, { day: "Tue", date: 24 },
-    { day: "Wed", date: 25 }, { day: "Thu", date: 26 }, { day: "Fri", date: 27 },
-    { day: "Sat", date: 28 }, { day: "Sun", date: 29 }, { day: "Mon", date: 30 },
-    { day: "Tue", date: 1 }, { day: "Wed", date: 2 },
+  const [visibleMonth, setVisibleMonth] = useState(() => new Date(2026, 11, 1));
+  const [selectedDate, setSelectedDate] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All topics");
+  const [shareStatus, setShareStatus] = useState("");
+  const cards = [...currentAffairs, ...extraCurrentAffairs.filter((extra) => !currentAffairs.some((item) => item.slug === extra.slug))];
+  const categories = ["All topics", ...Array.from(new Set(cards.map((item) => item.category)))];
+  const filteredCards = cards.filter((item) =>
+    (!selectedDate || getAffairsDateKey(item.date) === selectedDate)
+    && (selectedCategory === "All topics" || item.category === selectedCategory),
+  );
+  const monthLabel = new Intl.DateTimeFormat("en", { month: "long", year: "numeric" }).format(visibleMonth);
+  const firstWeekday = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1).getDay();
+  const daysInMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 0).getDate();
+  const calendarDays: Array<number | null> = [
+    ...Array.from({ length: firstWeekday }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
   ];
-  const cards = currentAffairs.length >= 6
-    ? currentAffairs
-    : [
-        ...currentAffairs,
-        { slug: "space-cooperation", title: "India strengthens international space cooperation", date: "December 2, 2026", category: "Science", summary: "A quick look at recent space partnerships and their exam relevance." },
-        { slug: "economic-growth", title: "India's latest economic growth update", date: "December 2, 2026", category: "Economy", summary: "Key indicators and policy developments to revise." },
-      ];
+  const articleCounts = new Map<string, number>();
+  for (const item of cards) {
+    const key = getAffairsDateKey(item.date);
+    articleCounts.set(key, (articleCounts.get(key) ?? 0) + 1);
+  }
 
   const changeMonth = (direction: number) => {
-    const index = monthNames.indexOf(selectedMonth);
-    let nextIndex = index + direction;
-    let nextYear = Number(selectedYear);
-    if (nextIndex < 0) { nextIndex = 11; nextYear -= 1; }
-    if (nextIndex > 11) { nextIndex = 0; nextYear += 1; }
-    setSelectedMonth(monthNames[nextIndex]);
-    setSelectedYear(String(nextYear));
+    setVisibleMonth((month) => new Date(month.getFullYear(), month.getMonth() + direction, 1));
+    setSelectedDate("");
+  };
+
+  const sharePage = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Daily Current Affairs", url: window.location.href });
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        setShareStatus("Link copied");
+        window.setTimeout(() => setShareStatus(""), 2200);
+      }
+    } catch {
+      setShareStatus("Unable to share this page");
+    }
   };
 
   return <main className="current-affairs-page">
-    <section className="ca-header">
-      <h1>Daily Current Affairs</h1>
-      <p>Read daily current affairs with linked quizzes to stay exam-ready for SSC, Railways and Banking preparation.</p>
+    <section className="ca-hero">
+      <span className="ca-eyebrow">DAILY EXAM BRIEFING</span>
+      <h1>Current affairs, made clear.</h1>
+      <p>Stay ready for your next exam with concise explainers on the economy, science, governance, and the week’s key developments.</p>
+      <div className="ca-hero-facts"><span><CalendarDays size={15} /> New briefings every week</span><span><Clock3 size={15} /> Short, focused reading</span></div>
     </section>
-    <div className="ca-calendar">
-      <h2>{selectedMonth} {selectedYear}</h2>
-      <div className="ca-calendar-toolbar">
-        <button type="button" className="ca-calendar-arrow" onClick={() => changeMonth(-1)}><ChevronLeft size={14} /><span>Previous</span></button>
-        <div className="ca-date-strip" aria-label="Select a date">
-          {weekDays.map((item) => <button type="button" key={`${item.day}-${item.date}`} className={selectedDay === item.date ? "active" : ""} onClick={() => setSelectedDay(item.date)}><span>{item.day}</span><strong>{item.date}</strong></button>)}
+
+    <div className="ca-content-layout">
+      <aside className="ca-sidebar">
+        <section className="ca-calendar" aria-label="Filter current affairs by date">
+          <div className="ca-calendar-heading"><div><span className="ca-mini-kicker">BROWSE BY DATE</span><h2>Reading calendar</h2></div><CalendarDays size={20} /></div>
+          <div className="ca-month-nav"><button type="button" onClick={() => changeMonth(-1)} aria-label="Previous month"><ChevronLeft size={18} /></button><strong>{monthLabel}</strong><button type="button" onClick={() => changeMonth(1)} aria-label="Next month"><ChevronRight size={18} /></button></div>
+          <div className="ca-calendar-grid" role="group" aria-label={monthLabel}>
+            {[["Su", "Sunday"], ["Mo", "Monday"], ["Tu", "Tuesday"], ["We", "Wednesday"], ["Th", "Thursday"], ["Fr", "Friday"], ["Sa", "Saturday"]].map(([label, fullName]) => <span className="ca-weekday" key={label} aria-label={fullName}>{label}</span>)}
+            {calendarDays.map((day, index) => {
+              if (day === null) return <span aria-hidden="true" className="ca-calendar-blank" key={`blank-${index}`} />;
+              const dateKey = `${visibleMonth.getFullYear()}-${String(visibleMonth.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+              const count = articleCounts.get(dateKey) ?? 0;
+              const label = new Intl.DateTimeFormat("en", { dateStyle: "full" }).format(new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), day));
+              return <button aria-label={`${label}${count ? `, ${count} ${count === 1 ? "article" : "articles"}` : ", no articles"}`} aria-pressed={selectedDate === dateKey} className={`ca-calendar-day${selectedDate === dateKey ? " selected" : ""}${count ? " has-articles" : ""}`} key={dateKey} onClick={() => setSelectedDate((current) => current === dateKey ? "" : dateKey)} type="button"><span>{day}</span>{count > 0 && <i aria-hidden="true" />}</button>;
+            })}
+          </div>
+          <p className="ca-calendar-hint">Dots mark days with published briefings.</p>
+          {selectedDate && <button className="ca-clear-date" onClick={() => setSelectedDate("")} type="button">Clear date filter</button>}
+        </section>
+
+        <section className="ca-quiz-card">
+          <span className="ca-quiz-icon"><BrainCircuit size={21} /></span>
+          <div><strong>Ready for a quick check?</strong><p>Try a short quiz to review what you’ve learned.</p><Link href="/free-tests">Explore free tests <ArrowRight size={15} /></Link></div>
+        </section>
+      </aside>
+
+      <section className="ca-feed" aria-labelledby="ca-feed-title">
+        <div className="ca-feed-heading"><div><span className="ca-mini-kicker">READ · REVISE · REPEAT</span><h2 id="ca-feed-title">Latest briefings</h2><p>Exam-relevant context, without the noise.</p></div><button className="ca-share-button" aria-label="Share current affairs page" onClick={sharePage} type="button"><Share2 size={17} /></button></div>
+        {shareStatus && <span className="ca-share-status" role="status">{shareStatus}</span>}
+        <div className="ca-category-filters" aria-label="Filter by topic">
+          {categories.map((category) => <button aria-pressed={selectedCategory === category} className={selectedCategory === category ? "active" : ""} key={category} onClick={() => setSelectedCategory(category)} type="button">{category}</button>)}
         </div>
-        <button type="button" className="ca-calendar-arrow next" onClick={() => changeMonth(1)}><span>Next</span><ChevronRight size={14} /></button>
-        <button type="button" className="ca-go-button" aria-label="Go to selected date"><Grid2X2 size={19} /><span>GO TO</span></button>
-      </div>
-      <div className="ca-filter-row">
-        <select value={selectedMonth} onChange={(event) => setSelectedMonth(event.target.value)} aria-label="Month">{monthNames.map((month) => <option key={month}>{month}</option>)}</select>
-        <select value={selectedYear} onChange={(event) => setSelectedYear(event.target.value)} aria-label="Year">{["2024", "2025", "2026"].map((year) => <option key={year}>{year}</option>)}</select>
-      </div>
-    </div>
-    <section className="ca-quiz-banner">
-      <div className="ca-quiz-title"><span><BrainCircuit size={23} /></span><div><strong>Today's Current Affairs Quiz</strong><small>Test what you've read · 10 questions</small></div></div>
-      <button type="button" onClick={() => window.location.href = "/free-tests"}>Start Test <ChevronRight size={16} /></button>
-    </section>
-    <div className="ca-actions-row"><button type="button" aria-label="Share page"><Share2 size={16} /></button><span className="ca-language">हिंदी</span><button type="button" className="ca-language active">English</button></div>
-    <div className="ca-card-grid">
-      {cards.slice(0, 6).map((item, index) => <article className="ca-card" key={item.slug}>
-        <div className={`ca-card-art ca-card-art-${index % 3}`}>
-          {index === 0 && <span className="ca-art-portrait">♞</span>}
-          {index === 1 && <span className="ca-art-building">Lok Sabha</span>}
-          {index === 2 && <span className="ca-art-un">UN DP</span>}
-          {index > 2 && <span className="ca-art-icon"><BookOpen size={42} /></span>}
-        </div>
-        <div className="ca-card-body"><h2>{item.title}</h2><div><time>{item.date}</time><Link href={`/current-affairs/${item.slug}`}>Read More <ArrowRight size={14} /></Link></div></div>
-      </article>)}
+        <p className="ca-result-count" aria-live="polite">{filteredCards.length} {filteredCards.length === 1 ? "briefing" : "briefings"}{selectedDate ? ` for ${new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(`${selectedDate}T12:00:00`))}` : " to explore"}</p>
+        {filteredCards.length ? <div className="ca-article-grid">
+          {filteredCards.map((item) => <article className="ca-article-card" key={item.slug}>
+            <div className="ca-article-meta"><span>{item.category}</span><time dateTime={getAffairsDateKey(item.date)}>{new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(item.date))}</time></div>
+            <h3>{item.title}</h3>
+            <p>{item.summary}</p>
+            <Link href={`/current-affairs/${item.slug}`}>Read briefing <ArrowRight size={15} /></Link>
+          </article>)}
+        </div> : <div className="ca-empty-state"><CalendarDays size={24} /><h3>No briefings for this selection</h3><p>Try another date or topic to find more exam-ready reading.</p><button className="ca-clear-filters" onClick={() => { setSelectedDate(""); setSelectedCategory("All topics"); }} type="button">Clear filters</button></div>}
+      </section>
     </div>
   </main>;
 }
