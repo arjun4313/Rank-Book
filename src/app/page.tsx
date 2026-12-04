@@ -411,41 +411,67 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section quiz-types-section">
+      <section className="section free-tools-section">
         <div className="container">
-          <div className="section-heading centered quiz-types-heading">
-            <span className="section-kicker">{locale === "hi" ? "परीक्षा अभ्यास" : "PRACTICE & COMPETE"}</span>
-            <h2>{locale === "hi" ? "क्विज़ शुरू करें" : "Start Your Quiz"}</h2>
-            <p>{locale === "hi" ? "मुफ़्त, दैनिक या लाइव क्विज़ चुनकर अपनी तैयारी मजबूत करें।" : "Choose a free, daily or live quiz to strengthen your preparation."}</p>
+          <div className="section-heading centered free-tools-heading">
+            <span className="section-kicker">{locale === "hi" ? "मुफ़्त छात्र टूल्स" : "FREE STUDENT TOOLS"}</span>
+            <h2>{locale === "hi" ? "तैयारी के लिए आपकी हर ज़रूरत" : "Everything You Need to Prepare"}</h2>
+            <p>{locale === "hi" ? "आपकी तैयारी को बेहतर बनाने वाले मुफ़्त टूल्स" : "Free Tools to Make Your Preparation Smarter"}</p>
           </div>
-          <div className="quiz-types-grid">
-            <Link className="quiz-type-card quiz-type-free" href="/free-tests">
-              <span className="quiz-type-icon"><Zap size={26} /></span>
-              <div>
-                <span className="quiz-type-kicker">Practice anytime</span>
-                <h2>Free Quiz</h2>
-                <p>Attempt free quizzes and strengthen your weak topics.</p>
-              </div>
-              <span className="quiz-type-action">Start Now <ArrowRight size={16} /></span>
-            </Link>
-            <Link className="quiz-type-card quiz-type-daily" href="/current-affairs">
-              <span className="quiz-type-icon"><Newspaper size={26} /></span>
-              <div>
-                <span className="quiz-type-kicker">Updated every day</span>
-                <h2>Daily Quiz</h2>
-                <p>Read today's current affairs and test your knowledge.</p>
-              </div>
-              <span className="quiz-type-action">Attempt <ArrowRight size={16} /></span>
-            </Link>
-            <Link className="quiz-type-card quiz-type-live" href="/test-series">
-              <span className="quiz-type-icon"><Video size={26} /><span className="quiz-live-dot" /></span>
-              <div>
-                <span className="quiz-type-kicker">Compete in real time</span>
-                <h2>Live Quiz</h2>
-                <p>Join live quizzes and compete with students across India.</p>
-              </div>
-              <span className="quiz-type-action">View Live <ArrowRight size={16} /></span>
-            </Link>
+          <div className="free-tools-grid">
+            {[
+              {
+                href: "/study-material",
+                icon: Library,
+                title: locale === "hi" ? "डिजिटल लाइब्रेरी" : "Digital Library",
+                description: locale === "hi" ? "मुफ़्त नोट्स, PDF और अध्ययन सामग्री" : "Free Notes, PDFs & Study Materials",
+              },
+              {
+                href: "/free-tests",
+                icon: Zap,
+                title: locale === "hi" ? "मुफ़्त क्विज़" : "Free Quiz",
+                description: locale === "hi" ? "दैनिक क्विज़ और विषयवार MCQs" : "Daily Quiz & Topic-wise MCQs",
+              },
+              {
+                href: "/app",
+                icon: CalendarDays,
+                title: locale === "hi" ? "स्टडी प्लानर" : "Study Planner",
+                description: locale === "hi" ? "दैनिक लक्ष्य और रिविज़न शेड्यूल" : "Daily Goals & Revision Schedule",
+              },
+              {
+                href: "/exams",
+                icon: CheckCircle2,
+                title: locale === "hi" ? "सिलेबस ट्रैकर" : "Syllabus Tracker",
+                description: locale === "hi" ? "पूरे और बाकी विषयों को ट्रैक करें" : "Track Completed & Pending Topics",
+              },
+              {
+                href: "/pyq",
+                icon: FileText,
+                title: locale === "hi" ? "PYQ लाइब्रेरी" : "PYQ Library",
+                description: locale === "hi" ? "पिछले वर्षों के प्रश्नपत्र और समाधान" : "Previous Year Papers & Solutions",
+              },
+              {
+                href: "/jobs",
+                icon: Newspaper,
+                title: locale === "hi" ? "परीक्षा अपडेट" : "Exam Updates",
+                description: locale === "hi" ? "नवीनतम रिक्तियां और सूचनाएं" : "Latest Vacancies & Notifications",
+              },
+            ].map((tool) => {
+              const Icon = tool.icon;
+              return (
+                <Link className="free-tool-card" href={tool.href} key={tool.title}>
+                  <span className="free-tool-card-top">
+                    <span className="free-tool-icon"><Icon size={24} /></span>
+                    <span className="free-tool-badge">{locale === "hi" ? "मुफ़्त" : "Free"}</span>
+                  </span>
+                  <span className="free-tool-card-copy">
+                    <h3 className="free-tool-card-title">{tool.title}</h3>
+                    <span className="free-tool-card-description">{tool.description}</span>
+                  </span>
+                  <ArrowRight className="free-tool-arrow" size={18} />
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -467,7 +493,7 @@ export default function HomePage() {
       <section className="section pricing-section">
         <div className="container">
           <div className="pricing-inclusions">
-            <h2>{locale === "hi" ? "पूरी तैयारी के लिए सभी ज़रूरी सुविधाएं" : "Everything you need to prepare"}</h2>
+            <h2>{locale === "hi" ? "प्लान के साथ मिलने वाले अतिरिक्त लाभ" : "Additional Plan Benefits"}</h2>
             <div className="pricing-inclusions-heading">
               <span className="section-kicker">{locale === "hi" ? "हर प्लान में शामिल" : "INCLUDED WITH YOUR PLAN"}</span>
             </div>
